@@ -1,4 +1,4 @@
-// Security headers and a tiny in-memory rate limiter (no external packages).
+// Security headers and a simple rate limiter
 
 function securityHeaders(req, res, next) {
   res.set({
@@ -20,11 +20,7 @@ function securityHeaders(req, res, next) {
   next();
 }
 
-/**
- * Slow down password guessing: after `max` FAILED attempts (4xx responses) from
- * one IP address inside `windowMs`, further requests get 429 until the window ends.
- * Successful logins do not count (unless countAll is set, e.g. for the feedback form).
- */
+// after `max` failed requests (4xx) from one IP in `windowMs`, answer 429
 function rateLimit({ windowMs, max, message, countAll = false }) {
   const failures = new Map();
   return (req, res, next) => {

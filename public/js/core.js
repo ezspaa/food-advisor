@@ -1,19 +1,10 @@
-/* =====================================================================
-   Dämdi (Food Advisor) — shared front-end module (jQuery)
-   Loaded on every page. Provides:
-     FA.api        AJAX/JSON calls to the Node.js REST API
-     FA.store      Web Storage helpers (localStorage + sessionStorage)
-     FA.auth       login state kept in localStorage
-     FA.fav        favourites (DB for members, localStorage for guests)
-     FA.recent     recently viewed restaurants & recent searches
-     UI helpers    header/footer, toasts, modals, validation, cards…
-   ===================================================================== */
+// Shared code for all pages: API calls, Web Storage, header and UI helpers
 (function ($, window, document) {
   'use strict';
 
   const FA = (window.FA = {});
 
-  /* ---------------- Web Storage ---------------- */
+  // Web Storage
   function makeStore(area) {
     return {
       get(key, fallback = null) {
@@ -33,7 +24,7 @@
   FA.store = makeStore('localStorage');
   FA.session = makeStore('sessionStorage');
 
-  /* ---------------- Auth state ---------------- */
+  // Auth state
   FA.auth = {
     token: () => FA.store.get('token'),
     user: () => FA.store.get('user'),
@@ -46,7 +37,7 @@
     },
   };
 
-  /* ---------------- API (jQuery AJAX + JSON) ---------------- */
+  // API (jQuery AJAX + JSON)
   FA.api = function (method, url, data) {
     const token = FA.auth.token();
     const isGet = method === 'GET';
@@ -78,7 +69,7 @@
     });
   };
 
-  /* ---------------- Formatting helpers ---------------- */
+  // Formatting helpers
   const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   FA.esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, (c) => ESC[c]);
 
@@ -105,7 +96,7 @@
   };
   FA.param = (name) => new URLSearchParams(window.location.search).get(name);
 
-  /* ---------------- Icons (inline SVG, no icon library) ---------------- */
+  // Icons (inline SVG, no icon library)
   const P = {
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     star: '<path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/>',
@@ -164,7 +155,7 @@
   FA.icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
   FA.starIcon = (filled) => `<svg class="icon ${filled ? '' : 'star-off'}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${P.star}</svg>`;
 
-  /* ---------------- Rating / avatar widgets ---------------- */
+  // Rating / avatar widgets
   FA.stars = function (rating) {
     const r = Math.round(Number(rating));
     let html = `<span class="stars" role="img" aria-label="${Number(rating).toFixed(1)} out of 5 stars">`;
@@ -198,7 +189,7 @@
   };
   FA.openBadge = (r) => (r.opens_at ? (Number(r.is_open) ? '<span class="badge badge-green"><span class="dot"></span>Open now</span>' : '<span class="badge badge-dark">Closed</span>') : '');
 
-  /* Image fallback without inline handlers (CSP friendly): capture <img> load errors. */
+  // Image fallback without inline handlers (CSP friendly): capture <img> load errors.
   document.addEventListener('error', (e) => {
     const img = e.target;
     if (img.tagName !== 'IMG') return;
@@ -209,7 +200,7 @@
     }
   }, true);
 
-  /* ---------------- Cards ---------------- */
+  // Cards
   FA.restaurantCard = function (r, i = 0) {
     const img = r.image_url
       ? `<img src="${FA.esc(r.image_url)}" alt="${FA.esc(r.name)}" loading="lazy" class="fade" data-fallback="${FA.esc(r.cuisine_emoji || '🍽️')}">`
@@ -287,7 +278,7 @@
       </div>`;
   };
 
-  /* Dish details: weight, calories, macros, allergens and who it suits */
+  // Dish details: weight, calories, macros, allergens and who it suits
   FA.showDish = async function (id) {
     let d = FA.dishCache[id];
     if (!d || d.calories === undefined || !d.restaurant) {
@@ -303,7 +294,7 @@
     const per100 = hasNutrition && d.weight_g ? Math.round((d.calories / d.weight_g) * 100) : null;
     const daily = hasNutrition ? Math.round((d.calories / 2000) * 100) : null;
     const macro = (cls, label, grams, kcal) => `
-      <div class="macro macro-${cls}"><span>${label}</span><span class="track"><span data-w="${Math.round((kcal / kcalSum) * 100)}"></span></span><span class="val">${grams !== null && grams !== undefined ? Math.round(grams) + ' g' : '—'}</span></div>`;
+      <div class="macro macro-${cls}"><span>${label}</span><span class="track"><span data-w="${Math.round((kcal / kcalSum) * 100)}"></span></span><span class="val">${grams !== null && grams !== undefined ? Math.round(grams) + ' g' : '-'}</span></div>`;
     const img = d.image_url ? `<img src="${FA.esc(d.image_url.replace('w=600', 'w=900'))}" alt="${FA.esc(d.name)}" class="fade" data-fallback="${FA.dishEmoji(d)}">` : FA.dishEmoji(d);
 
     FA.modal({
@@ -322,9 +313,9 @@
           ${d.description ? `<p class="dv-desc">${FA.esc(d.description)}</p>` : '<div style="height:16px"></div>'}
           ${hasNutrition ? `
           <div class="dv-stats">
-            <div class="dv-stat"><b>${d.weight_g || '—'}${d.weight_g ? '<small> g</small>' : ''}</b><small>Portion</small></div>
+            <div class="dv-stat"><b>${d.weight_g || '-'}${d.weight_g ? '<small> g</small>' : ''}</b><small>Portion</small></div>
             <div class="dv-stat"><b>${d.calories}</b><small>kcal</small></div>
-            <div class="dv-stat"><b>${per100 ?? '—'}</b><small>kcal / 100 g</small></div>
+            <div class="dv-stat"><b>${per100 ?? '-'}</b><small>kcal / 100 g</small></div>
             <div class="dv-stat"><b>${daily}%</b><small>of 2000 kcal day</small></div>
           </div>
           <div class="dv-section"><h4>Nutrition per portion</h4>
@@ -358,7 +349,7 @@
   FA.skeletonCards = (n = 6) => Array.from({ length: n }, () => '<div class="sk-card"><div class="skeleton sk-media"></div><div class="skeleton sk-line"></div><div class="skeleton sk-line short"></div></div>').join('');
   FA.empty = (emoji, title, text, action = '') => `<div class="empty"><div class="e-ico">${emoji}</div><h3>${title}</h3><p>${text}</p>${action}</div>`;
 
-  /* ---------------- Toasts ---------------- */
+  // Toasts
   FA.toast = function (message, type = 'success') {
     let $wrap = $('.toasts');
     if (!$wrap.length) $wrap = $('<div class="toasts" role="status" aria-live="polite"></div>').appendTo('body');
@@ -369,7 +360,7 @@
     setTimeout(() => { $t.addClass('out'); setTimeout(() => $t.remove(), 300); }, type === 'error' ? 5000 : 3200);
   };
 
-  /* ---------------- Modals ---------------- */
+  // Modals
   FA.modal = function ({ title, body, size = '', submitText = 'Save', cancelText = 'Cancel', danger = false, onSubmit, onOpen, footer = true }) {
     const $bd = $(`
       <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="${FA.esc(title)}">
@@ -395,7 +386,7 @@
       }, 200);
     }
     $bd.on('click', '[data-close]', close);
-    // close when the dark backdrop is clicked — but ignore the "ghost" touch events
+    // close when the dark backdrop is clicked - but ignore the "ghost" touch events
     // iOS Safari sends right after the tap that opened the modal
     const openedAt = Date.now();
     let downOnBackdrop = false;
@@ -438,7 +429,7 @@
     });
   };
 
-  /* ---------------- Forms: client-side validation ---------------- */
+  // Forms: client-side validation
   FA.loading = ($btn, on) => $btn.prop('disabled', on).toggleClass('is-loading', on);
 
   FA.formData = function ($form) {
@@ -530,7 +521,7 @@
     $(this).html(FA.icon(show ? 'eyeOff' : 'eye')).attr('aria-label', show ? 'Hide password' : 'Show password');
   });
 
-  /* ---------------- Favourites ---------------- */
+  // Favourites
   FA.fav = {
     ids: new Set(),
     loaded: false,
@@ -568,7 +559,7 @@
       on ? this.ids.add(id) : this.ids.delete(id);
       this.paint();
       $(document).trigger('fa:favchange', [id, on]);
-      FA.toast(on ? (FA.auth.token() ? 'Saved to your favourites' : 'Saved on this device — log in to keep it in your account') : 'Removed from favourites', on ? 'success' : 'info');
+      FA.toast(on ? (FA.auth.token() ? 'Saved to your favourites' : 'Saved on this device - log in to keep it in your account') : 'Removed from favourites', on ? 'success' : 'info');
       return on;
     },
     paint() {
@@ -590,7 +581,7 @@
     } catch (err) { FA.toast(err.message, 'error'); }
   });
 
-  /* ---------------- Recently viewed & recent searches (localStorage) ---------------- */
+  // Recently viewed & recent searches (localStorage)
   FA.recent = {
     views: () => FA.store.get('recentViews', []),
     addView(r) {
@@ -610,7 +601,7 @@
     clearSearches() { FA.store.remove('recentSearches'); },
   };
 
-  /* ---------------- Theme (stored in localStorage) ---------------- */
+  // Theme (stored in localStorage)
   FA.theme = {
     current: () => document.documentElement.getAttribute('data-theme') || 'light',
     toggle(e) {
@@ -634,7 +625,7 @@
   };
   $(document).on('click', '[data-theme-toggle]', (e) => FA.theme.toggle(e));
 
-  /* ---------------- Header & footer ---------------- */
+  // Header & footer
   const LOGO = `<a href="/" class="logo" aria-label="Dämdi home"><span class="logo-mark">${FA.icon('bowl')}</span><span>Däm<b>di</b></span></a>`;
 
   FA.renderHeader = function () {
@@ -718,7 +709,7 @@
           <li><a href="/owner">Owner dashboard</a></li>
           <li><a href="/login">Log in</a></li></ul></div>
       </div>
-      <div class="bottom"><span>© 2026 Dämdi — your food advisor · F28JC Web Programming · CE 202 Group 4</span><span>Built with HTML, CSS, JavaScript, jQuery, Node.js &amp; MySQL</span></div>`);
+      <div class="bottom"><span>© 2026 Dämdi - your food advisor · F28JC Web Programming · CE 202 Group 4</span><span>Built with HTML, CSS, JavaScript, jQuery, Node.js &amp; MySQL</span></div>`);
   };
 
   // header interactions
@@ -759,8 +750,8 @@
   };
   $(document).on('click', '[data-logout]', () => FA.logout());
 
-  /* ---------------- Access control on protected pages ---------------- */
-  // UX only — the server enforces the same rules on every API call.
+  // Access control on protected pages
+  // UX only - the server enforces the same rules on every API call.
   FA.guard = async function (roles) {
     await FA.ready;
     const user = FA.auth.user();
@@ -775,7 +766,7 @@
     return true;
   };
 
-  /* ---------------- Search box with live suggestions ---------------- */
+  // Search box with live suggestions
   // Shows recent searches (localStorage) on focus and server suggestions while typing.
   FA.attachSuggest = function ($input, onSearch) {
     const $wrap = $input.closest('[data-suggest-wrap]');
@@ -801,7 +792,7 @@
         if (r.restaurants.length) html += '<h6>Restaurants</h6>' + r.restaurants.map((x) => `<a class="s-item" href="/restaurant?id=${x.id}"><span class="s-ico">${FA.icon('store')}</span><span>${mark(x.name, q)}<small>${FA.esc(x.cuisine)} · ${FA.esc(x.city)}</small></span></a>`).join('');
         if (r.cuisines.length) html += '<h6>Cuisines</h6>' + r.cuisines.map((x) => `<a class="s-item" href="/restaurants?cuisine=${x.id}"><span class="s-ico">${FA.esc(x.emoji)}</span><span>${mark(x.name, q)} cuisine</span></a>`).join('');
         if (r.dishes.length) html += '<h6>Dishes</h6>' + r.dishes.map((x) => `<a class="s-item" href="/restaurants?mode=dishes&q=${encodeURIComponent(x.name)}"><span class="s-ico">${FA.icon('utensils')}</span><span>${mark(x.name, q)}<small>at ${FA.esc(x.restaurant)}</small></span></a>`).join('');
-        if (!html) html = `<div class="muted" style="padding:10px 12px;font-size:14px">No quick matches — press Enter to search everything for “${FA.esc(q)}”.</div>`;
+        if (!html) html = `<div class="muted" style="padding:10px 12px;font-size:14px">No quick matches - press Enter to search everything for "${FA.esc(q)}".</div>`;
         $box.html(html).addClass('open');
         idx = -1;
       } catch (e) { close(); }
@@ -837,7 +828,7 @@
     return { close };
   };
 
-  /* ---------------- Motion ---------------- */
+  // Motion
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const REVEAL = '.section-head, .r-card, .d-card, .cuisine-tile, .kpi, .review, .own-r-card, .mini-review, .stats-strip .card, .grid-2 > .card, .grid-2-1 > .card, .menu-cat h3, .fb-item';
 
@@ -904,7 +895,7 @@
     });
   };
 
-  /* ---------------- Feedback button (testers can rate the site) ---------------- */
+  // Feedback button (testers can rate the site)
   FA.isLocal = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(location.hostname);
   function openFeedback() {
     const user = FA.auth.user();
@@ -914,7 +905,7 @@
       title: 'How do you like Dämdi?',
       submitText: 'Send feedback',
       body: `
-        <p class="muted" style="margin-bottom:16px">We are students building this site — your honest opinion really helps! 🙏</p>
+        <p class="muted" style="margin-bottom:16px">We are students building this site - your honest opinion really helps! 🙏</p>
         <div class="field"><span class="field-label">Your impression <span class="req">*</span></span>
           <div class="face-rating" role="radiogroup" aria-label="Rating">${faces.map(([v, f]) => `<label><input type="radio" name="rating" value="${v}" required data-label="a rating"><span aria-label="${v} of 5">${f}</span></label>`).join('')}</div>
           <div class="error"></div></div>
@@ -938,7 +929,7 @@
   FA.openFeedback = openFeedback;
   $(document).on('click', '[data-feedback]', openFeedback);
 
-  /* ---------------- Compare restaurants (localStorage, max 3) ---------------- */
+  // Compare restaurants (localStorage, max 3)
   FA.compare = {
     ids: () => FA.store.get('compare', []),
     has(id) { return this.ids().includes(Number(id)); },
@@ -984,12 +975,12 @@
   $(document).on('click', '[data-compare]', function (e) {
     e.preventDefault(); e.stopPropagation();
     const on = FA.compare.toggle($(this).data('compare'));
-    if (on) FA.toast(FA.compare.ids().length < 2 ? 'Added — pick one more restaurant to compare' : 'Added to comparison', 'info');
+    if (on) FA.toast(FA.compare.ids().length < 2 ? 'Added - pick one more restaurant to compare' : 'Added to comparison', 'info');
   });
   $(document).on('click', '[data-compare-clear]', () => FA.compare.clear());
   $(document).on('click', '.compare-tray a[aria-disabled]', (e) => { e.preventDefault(); FA.toast('Choose at least 2 restaurants', 'info'); });
 
-  /* ---------------- 3D tilt + spotlight on cards (mouse only) ---------------- */
+  // 3D tilt + spotlight on cards (mouse only)
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     $(document).on('mousemove', '.r-card, .cuisine-tile', function (e) {
       const r = this.getBoundingClientRect();
@@ -1006,7 +997,7 @@
     });
   }
 
-  /* ---------------- Confetti (tiny canvas animation, no library) ---------------- */
+  // Confetti (tiny canvas animation, no library)
   FA.confetti = function (x = window.innerWidth / 2, y = window.innerHeight / 2.5) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const canvas = document.createElement('canvas');
@@ -1031,7 +1022,7 @@
     })();
   };
 
-  /* ---------------- Quick search palette: Ctrl/⌘ + K ---------------- */
+  // Quick search palette: Ctrl/⌘ + K
   function openPalette() {
     if ($('.palette').length) return;
     const user = FA.auth.user();
@@ -1044,7 +1035,7 @@
     ];
     const $p = $(`
       <div class="palette-backdrop"><div class="palette" role="dialog" aria-label="Quick search">
-        <div class="palette-input">${FA.icon('search')}<input type="text" placeholder="Search restaurants, dishes, cuisines or pages…" aria-label="Quick search" autocomplete="off"><kbd>Esc</kbd></div>
+        <div class="palette-input">${FA.icon('search')}<input type="text" placeholder="Search restaurants, dishes, cuisines or pages..." aria-label="Quick search" autocomplete="off"><kbd>Esc</kbd></div>
         <div class="palette-list" role="listbox"></div>
         <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span></div>
       </div></div>`).appendTo('body');
@@ -1067,7 +1058,7 @@
           if (r.dishes.length) html += `<h6>Dishes</h6>${r.dishes.map((x) => item('🍲', FA.esc(x.name), 'at ' + FA.esc(x.restaurant), `/restaurant?id=${x.restaurant_id}#menu`)).join('')}`;
           if (r.cuisines.length) html += `<h6>Cuisines</h6>${r.cuisines.map((x) => item(FA.esc(x.emoji), FA.esc(x.name), '', `/restaurants?cuisine=${x.id}`)).join('')}`;
         } catch (e) { /* offline */ }
-        html += `<h6>Search</h6>${item('🔍', `Search everything for “${FA.esc(q)}”`, '', `/restaurants?q=${encodeURIComponent(q)}`)}`;
+        html += `<h6>Search</h6>${item('🔍', `Search everything for "${FA.esc(q)}"`, '', `/restaurants?q=${encodeURIComponent(q)}`)}`;
       }
       $list.html(html || '<p class="muted" style="padding:14px">Nothing found</p>');
       idx = 0; highlight();
@@ -1092,7 +1083,7 @@
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
   });
 
-  /* ---------------- Boot ---------------- */
+  // Boot
   FA.ready = (async function () {
     await new Promise((r) => $(r));
     FA.renderHeader();

@@ -6,7 +6,7 @@ const { validate } = require('../utils/validate');
 const { rateLimit } = require('../middleware/security');
 
 const router = express.Router();
-const limiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 10, countAll: true, message: 'Thanks! You have sent a lot of feedback already — please try again later.' });
+const limiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 10, countAll: true, message: 'Thanks! You have sent a lot of feedback already - please try again later.' });
 
 // POST /api/feedback
 router.post('/', limiter, async (req, res) => {

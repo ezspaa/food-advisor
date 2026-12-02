@@ -1,4 +1,4 @@
-// FR2/FR3 — search dishes across all approved restaurants.
+// FR2/FR3 - search dishes across all approved restaurants.
 const express = require('express');
 const { query, one } = require('../db');
 const { id } = require('../utils/validate');
@@ -22,11 +22,7 @@ const SORTS = {
 const DISH_COLUMNS = `d.id, d.name, d.description, d.category, d.price, d.image_url, d.is_vegetarian, d.is_spicy, d.is_available,
   d.weight_g, d.calories, d.protein_g, d.fat_g, d.carbs_g, d.allergens, d.recommended_for`;
 
-/**
- * GET /api/dishes?q=&cuisine=&city=&vegetarian=1&spicy=1&maxPrice=&category=&sort=&page=
- *   &maxCalories=600   &for=kids|sharing|sport|light|halal|vegan|gluten_free
- *   &free=gluten,nuts  (dishes WITHOUT these allergens)
- */
+// GET /api/dishes - dish search (free=gluten,nuts means dishes WITHOUT these allergens)
 router.get('/', async (req, res) => {
   const q = req.query;
   const where = ["r.status = 'approved'", 'd.is_available = 1'];
@@ -78,7 +74,7 @@ router.get('/', async (req, res) => {
   res.json({ items, total, page, pages: Math.ceil(total / limit) });
 });
 
-/** GET /api/dishes/:id — one dish with its nutrition facts (dish details modal) */
+// GET /api/dishes/:id - one dish with its nutrition facts (dish details modal)
 router.get('/:id', async (req, res) => {
   const dish = await one(
     `SELECT ${DISH_COLUMNS}, r.id AS restaurant_id, r.name AS restaurant, r.city, c.emoji AS cuisine_emoji, c.name AS cuisine

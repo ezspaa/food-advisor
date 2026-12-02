@@ -1,12 +1,4 @@
-// Small declarative validator used by every route that accepts input
-// (NFR Data integrity: the server never trusts client-side validation alone).
-//
-//   const data = validate(req.body, {
-//     name:   { type: 'string', required: true, min: 2, max: 80, label: 'Name' },
-//     rating: { type: 'int', required: true, min: 1, max: 5 },
-//   });
-//
-// Returns cleaned values or throws HttpError(422) with { field: message }.
+// Server-side validation: returns clean values or throws 422 with an error per field
 const { HttpError } = require('./http-error');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -34,7 +26,7 @@ function check(value, rule, label) {
     }
     case 'password': {
       const s = String(value);
-      if (s.length < 8 || s.length > 72) return [null, 'Password must be 8–72 characters'];
+      if (s.length < 8 || s.length > 72) return [null, 'Password must be 8-72 characters'];
       if (!/[A-Za-z]/.test(s) || !/\d/.test(s)) return [null, 'Password must contain letters and numbers'];
       return [s];
     }
@@ -110,7 +102,7 @@ function validate(input, rules) {
   return values;
 }
 
-/** Parse a positive integer route/query parameter or throw 400. */
+// Parse a positive integer route/query parameter or throw 400.
 function id(value, label = 'id') {
   const n = Number(value);
   if (!Number.isInteger(n) || n <= 0) throw new HttpError(400, `Invalid ${label}`);

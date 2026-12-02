@@ -1,5 +1,4 @@
-/* Admin panel — FR11 manage users, FR12 manage restaurants, FR13 moderate
-   reviews (reports queue) + cuisines lookup data. Admin-only on the server too. */
+// Admin panel (FR11-FR13)
 $(async function () {
   'use strict';
 
@@ -39,7 +38,7 @@ $(async function () {
   };
   const tableEmpty = (cols, emoji, title, text) => `<tr><td colspan="${cols}">${FA.empty(emoji, title, text)}</td></tr>`;
 
-  /* ---------- Overview ---------- */
+  // Overview
   async function refreshBadges() {
     const o = await FA.api('GET', '/admin/overview');
     badges = { restaurants: o.totals.pending_restaurants, reports: o.totals.open_reports, feedback: o.totals.new_feedback };
@@ -52,7 +51,7 @@ $(async function () {
     $('#kpis').html(
       kpi('users', 'blue', 'Users', t.users, `${t.new_users} joined in 30 days · ${t.blocked_users} blocked`) +
       kpi('store', '', 'Live restaurants', t.restaurants, `<a href="#restaurants" style="color:var(--brand);font-weight:700">${t.pending_restaurants} awaiting approval</a>`) +
-      kpi('message', 'purple', 'Reviews', t.reviews, `${t.hidden_reviews} hidden · avg ★ ${t.avg_rating || '—'}`) +
+      kpi('message', 'purple', 'Reviews', t.reviews, `${t.hidden_reviews} hidden · avg ★ ${t.avg_rating || '-'}`) +
       kpi('flag', 'amber', 'Open reports', t.open_reports, `<a href="#reports" style="color:var(--brand);font-weight:700">Review the queue →</a>`));
 
     const months = [];
@@ -79,7 +78,7 @@ $(async function () {
     });
   }
 
-  /* ---------- Users (FR11) ---------- */
+  // Users (FR11)
   async function loadUsers() {
     $('#userRows').html('<tr><td colspan="6"><div class="skeleton" style="height:60px"></div></td></tr>');
     const res = await FA.api('GET', '/admin/users', { q: $('#userSearch').val().trim(), role: $('#userRole').val(), status: $('#userStatus').val(), page: state.userPage });
@@ -129,7 +128,7 @@ $(async function () {
     try { FA.toast((await FA.api('DELETE', '/admin/users/' + u.id)).message); loadUsers(); } catch (e) { FA.toast(e.message, 'error'); }
   });
 
-  /* ---------- Restaurants (FR12) ---------- */
+  // Restaurants (FR12)
   async function loadRestaurants() {
     $('#restRows').html('<tr><td colspan="6"><div class="skeleton" style="height:60px"></div></td></tr>');
     rests = (await FA.api('GET', '/admin/restaurants', { q: $('#restSearch').val().trim(), status: state.restStatus })).items;
@@ -178,7 +177,7 @@ $(async function () {
     try { FA.toast((await FA.api('DELETE', '/admin/restaurants/' + r.id)).message); loadRestaurants(); refreshBadges(); } catch (e) { FA.toast(e.message, 'error'); }
   });
 
-  /* ---------- Reviews (FR13) ---------- */
+  // Reviews (FR13)
   async function loadReviews() {
     $('#revRows').html('<tr><td colspan="5"><div class="skeleton" style="height:60px"></div></td></tr>');
     const res = await FA.api('GET', '/admin/reviews', { q: $('#revSearch').val().trim(), status: $('#revStatus').val(), rating: $('#revRating').val(), reported: $('#revReported').is(':checked') ? 1 : '', page: state.revPage });
@@ -211,7 +210,7 @@ $(async function () {
     } catch (e) { FA.toast(e.message, 'error'); }
   });
 
-  /* ---------- Reports queue ---------- */
+  // Reports queue
   const REASONS = { spam: 'Spam / advertising', offensive: 'Offensive', fake: 'Fake / misleading', 'off-topic': 'Off-topic', other: 'Other' };
   async function loadReports() {
     $('#reportList').html('<div class="skeleton" style="height:140px"></div>');
@@ -222,7 +221,7 @@ $(async function () {
           <div><span class="badge badge-red">${FA.icon('flag')} ${REASONS[p.reason]}</span> <small class="muted">reported by <b>${FA.esc(p.reporter)}</b> · ${FA.timeAgo(p.created_at)}</small></div>
           ${FA.statusBadge(p.status)}
         </div>
-        ${p.details ? `<p style="margin-bottom:10px;font-style:italic">“${FA.esc(p.details)}”</p>` : ''}
+        ${p.details ? `<p style="margin-bottom:10px;font-style:italic">"${FA.esc(p.details)}"</p>` : ''}
         <div class="owner-reply" style="border-left-color:var(--red);margin-top:0">
           <b>${FA.stars(p.rating)} ${FA.esc(p.title)} <small>· by ${FA.esc(p.author)} on <a href="/restaurant?id=${p.restaurant_id}#reviews">${FA.esc(p.restaurant)}</a> · review is ${p.review_status}</small></b>${FA.esc(p.comment)}
         </div>
@@ -245,7 +244,7 @@ $(async function () {
     } catch (e) { FA.toast(e.message, 'error'); }
   });
 
-  /* ---------- Site feedback ---------- */
+  // Site feedback
   const FB_FACES = ['', '😞', '🙁', '😐', '🙂', '🤩'];
   const FB_CATS = { design: 'Design', usability: 'Ease of use', bug: 'Bug', idea: 'Idea', other: 'Other' };
   async function loadFeedback() {
@@ -253,7 +252,7 @@ $(async function () {
     const { items, summary } = await FA.api('GET', '/admin/feedback', { status: $('#fbStatus').val(), category: $('#fbCategory').val() });
     $('#fbKpis').html(
       kpi('message', 'blue', 'Responses', summary.total || 0, 'All time') +
-      kpi('star', 'amber', 'Average impression', summary.avg_rating || '—', 'out of 5') +
+      kpi('star', 'amber', 'Average impression', summary.avg_rating || '-', 'out of 5') +
       kpi('flag', '', 'Unread', summary.unread || 0, 'Waiting for you'));
     $('#fbList').html(items.length ? items.map((f) => `
       <div class="fb-item ${f.status === 'new' ? 'unread' : ''}">
@@ -269,7 +268,7 @@ $(async function () {
             <button class="btn btn-xs btn-soft-danger btn-icon" data-fb-delete="${f.id}" aria-label="Delete feedback">${FA.icon('trash')}</button>
           </span>
         </div>
-      </div>`).join('') : FA.empty('💬', 'No feedback yet', 'Share the site link with testers — their feedback will appear here.'));
+      </div>`).join('') : FA.empty('💬', 'No feedback yet', 'Share the site link with testers - their feedback will appear here.'));
   }
   $('#fbStatus, #fbCategory').on('change', loadFeedback);
   $(document).on('click', '[data-fb-toggle]', async function () {
@@ -281,7 +280,7 @@ $(async function () {
     try { FA.toast((await FA.api('DELETE', '/admin/feedback/' + id)).message); loadFeedback(); refreshBadges(); } catch (e) { FA.toast(e.message, 'error'); }
   });
 
-  /* ---------- Cuisines ---------- */
+  // Cuisines
   async function loadCuisines() {
     cuisines = (await FA.api('GET', '/meta')).cuisines;
     $('#cuisineRows').html(cuisines.map((c) => `
@@ -302,7 +301,7 @@ $(async function () {
     try { FA.toast((await FA.api('DELETE', '/admin/cuisines/' + $(this).data('cuisine-delete'))).message); loadCuisines(); } catch (e) { FA.toast(e.message, 'error'); }
   });
 
-  /* ---------- boot ---------- */
+  // boot
   renderNav();
   show();
   if (current() !== 'overview') refreshBadges();

@@ -1,10 +1,4 @@
--- =====================================================================
---  Food Advisor — MySQL schema
---  F28JC Web Programming · CW1.2 · CE 202 Group 4
---
---  Run through `npm run db:setup` (database/setup.js), which creates the
---  database, executes this file and inserts the sample data.
--- =====================================================================
+-- Dämdi (Food Advisor) MySQL schema. Run with: npm run db:setup
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS feedback;
@@ -19,9 +13,7 @@ DROP TABLE IF EXISTS sessions;
 DROP TABLE IF EXISTS users;
 SET FOREIGN_KEY_CHECKS = 1;
 
--- ---------------------------------------------------------------------
 -- Users: one table for all three roles (FR1, FR6, FR11)
--- ---------------------------------------------------------------------
 CREATE TABLE users (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name          VARCHAR(80)  NOT NULL,
@@ -39,9 +31,7 @@ CREATE TABLE users (
   KEY idx_users_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
 -- Login sessions: only a SHA-256 hash of the bearer token is stored
--- ---------------------------------------------------------------------
 CREATE TABLE sessions (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id     INT UNSIGNED NOT NULL,
@@ -53,9 +43,7 @@ CREATE TABLE sessions (
   CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
 -- Cuisines: lookup table used by search filters (FR2)
--- ---------------------------------------------------------------------
 CREATE TABLE cuisines (
   id     SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name   VARCHAR(40) NOT NULL,
@@ -63,10 +51,8 @@ CREATE TABLE cuisines (
   UNIQUE KEY uq_cuisines_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
 -- Restaurants (FR3, FR8, FR12)
 --   status: owners create restaurants as 'pending'; an admin approves them
--- ---------------------------------------------------------------------
 CREATE TABLE restaurants (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   owner_id     INT UNSIGNED NULL,
@@ -96,9 +82,7 @@ CREATE TABLE restaurants (
   CONSTRAINT fk_restaurants_cuisine FOREIGN KEY (cuisine_id) REFERENCES cuisines(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
 -- Dishes / menu items (FR3, FR9)
--- ---------------------------------------------------------------------
 CREATE TABLE dishes (
   id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   restaurant_id  INT UNSIGNED NOT NULL,
@@ -128,10 +112,8 @@ CREATE TABLE dishes (
   CONSTRAINT fk_dishes_restaurant FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
 -- Reviews (FR4, FR5, FR10, FR13)
 --   one review per customer per restaurant; admins can hide a review
--- ---------------------------------------------------------------------
 CREATE TABLE reviews (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   restaurant_id   INT UNSIGNED NOT NULL,
@@ -154,9 +136,7 @@ CREATE TABLE reviews (
   CONSTRAINT fk_reviews_user       FOREIGN KEY (user_id)       REFERENCES users(id)       ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
 -- "Helpful" votes on reviews (extra feature)
--- ---------------------------------------------------------------------
 CREATE TABLE review_votes (
   review_id   INT UNSIGNED NOT NULL,
   user_id     INT UNSIGNED NOT NULL,
@@ -166,9 +146,7 @@ CREATE TABLE review_votes (
   CONSTRAINT fk_votes_user   FOREIGN KEY (user_id)   REFERENCES users(id)   ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
 -- Reports of inappropriate reviews -> admin moderation queue (FR13)
--- ---------------------------------------------------------------------
 CREATE TABLE review_reports (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   review_id    INT UNSIGNED NOT NULL,
@@ -184,9 +162,7 @@ CREATE TABLE review_reports (
   CONSTRAINT fk_reports_reporter FOREIGN KEY (reporter_id) REFERENCES users(id)   ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
 -- Favourites saved to the account (FR7; guests keep them in localStorage)
--- ---------------------------------------------------------------------
 CREATE TABLE favorites (
   user_id        INT UNSIGNED NOT NULL,
   restaurant_id  INT UNSIGNED NOT NULL,
@@ -196,9 +172,7 @@ CREATE TABLE favorites (
   CONSTRAINT fk_fav_restaurant FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
 -- Site feedback from testers / visitors (floating "Feedback" button)
--- ---------------------------------------------------------------------
 CREATE TABLE feedback (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id     INT UNSIGNED NULL,

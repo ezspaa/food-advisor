@@ -1,5 +1,4 @@
-// Salted password hashing with Node's built-in scrypt (no third-party library).
-// Stored format: scrypt$<salt hex>$<hash hex>
+// Password hashing with scrypt. Stored as scrypt$<salt>$<hash>
 const crypto = require('crypto');
 const { promisify } = require('util');
 
@@ -21,7 +20,7 @@ async function verifyPassword(password, stored) {
   return crypto.timingSafeEqual(expected, actual);
 }
 
-/** Random session token for the client + its SHA-256 hash for the database. */
+// Random session token for the client + its SHA-256 hash for the database.
 function newToken() {
   const token = crypto.randomBytes(32).toString('hex');
   return { token, hash: sha256(token) };

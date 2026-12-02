@@ -1,5 +1,4 @@
-// FR2 — Search & filter, FR3 — Restaurant details & dishes,
-// FR4 — Submit a review (POST /:id/reviews).
+// Restaurant search, details and reviews (FR2-FR4)
 const express = require('express');
 const { query, one } = require('../db');
 const { validate, id } = require('../utils/validate');
@@ -20,14 +19,7 @@ const SORTS = {
   newest: 'r.created_at DESC, r.id DESC',
 };
 
-/**
- * GET /api/restaurants
- *   ?q=        free text: name, cuisine, city, address or a dish on the menu
- *   ?cuisine=  cuisine id         ?city=      city name
- *   ?minRating=4                  ?price=1,2  price levels
- *   ?openNow=1 ?featured=1        ?ids=1,2,3  (for favourites / recently viewed)
- *   ?sort=     one of SORTS       ?page= & ?limit=
- */
+// GET /api/restaurants - search with filters (q, cuisine, city, minRating, price, openNow), sort and paging
 router.get('/', async (req, res) => {
   const q = req.query;
   const where = ["r.status = 'approved'"];
@@ -92,10 +84,7 @@ router.get('/', async (req, res) => {
   res.json({ items, total, page, pages: Math.ceil(total / limit) });
 });
 
-/**
- * GET /api/restaurants/compare?ids=1,2,3 — side-by-side comparison (max 3)
- * Combines restaurant info with menu statistics and the rating breakdown.
- */
+// GET /api/restaurants/compare?ids=1,2,3 - compare up to 3 restaurants
 router.get('/compare', async (req, res) => {
   const ids = String(req.query.ids || '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 3);
   if (!ids.length) return res.json({ items: [] });
@@ -126,7 +115,7 @@ router.get('/compare', async (req, res) => {
   res.json({ items: ids.map((i) => byId[i]).filter(Boolean) }); // keep the order the user chose
 });
 
-/** GET /api/restaurants/suggest?q= — live autocomplete for the search box */
+// GET /api/restaurants/suggest?q= - live autocomplete for the search box
 router.get('/suggest', async (req, res) => {
   const text = String(req.query.q || '').trim().slice(0, 60);
   if (text.length < 2) return res.json({ restaurants: [], cuisines: [], dishes: [] });
@@ -148,7 +137,7 @@ router.get('/suggest', async (req, res) => {
   res.json({ restaurants, cuisines, dishes });
 });
 
-/** GET /api/restaurants/:id — full details, menu and rating breakdown */
+// GET /api/restaurants/:id - full details, menu and rating breakdown
 router.get('/:id', async (req, res) => {
   const restaurantId = id(req.params.id);
   const restaurant = await one(
@@ -192,7 +181,7 @@ router.get('/:id', async (req, res) => {
   });
 });
 
-/** GET /api/restaurants/:id/reviews?sort=newest|highest|lowest|helpful */
+// GET /api/restaurants/:id/reviews?sort=newest|highest|lowest|helpful
 router.get('/:id/reviews', async (req, res) => {
   const restaurantId = id(req.params.id);
   const sorts = {
@@ -224,7 +213,7 @@ router.get('/:id/reviews', async (req, res) => {
   res.json({ items: reviews });
 });
 
-/** POST /api/restaurants/:id/reviews — FR4 (customers only, one per restaurant) */
+// POST /api/restaurants/:id/reviews - FR4 (customers only, one per restaurant)
 router.post('/:id/reviews', requireRole('customer'), async (req, res) => {
   const restaurantId = id(req.params.id);
   const restaurant = await one("SELECT id FROM restaurants WHERE id = ? AND status = 'approved'", [restaurantId]);
@@ -237,7 +226,7 @@ router.post('/:id/reviews', requireRole('customer'), async (req, res) => {
     visit_date: { type: 'date', notFuture: true, label: 'Visit date' },
   });
   if (await one('SELECT id FROM reviews WHERE restaurant_id = ? AND user_id = ?', [restaurantId, req.user.id])) {
-    throw new HttpError(409, 'You have already reviewed this restaurant — you can edit your review instead');
+    throw new HttpError(409, 'You have already reviewed this restaurant - you can edit your review instead');
   }
   const result = await query(
     'INSERT INTO reviews (restaurant_id, user_id, rating, title, comment, visit_date) VALUES (?, ?, ?, ?, ?, ?)',

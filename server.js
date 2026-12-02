@@ -1,7 +1,4 @@
-// =====================================================================
-//  Food Advisor — Node.js / Express server
-//  Serves the static front-end (public/) and a JSON REST API (/api/*).
-// =====================================================================
+// Express server: static front-end (public/) and JSON API (/api)
 const path = require('path');
 const express = require('express');
 const config = require('./config');
@@ -11,13 +8,12 @@ const { securityHeaders } = require('./server/middleware/security');
 
 const app = express();
 app.disable('x-powered-by');
-// Behind a local tunnel / proxy (see `npm run share`) read the visitor's real IP
-// from X-Forwarded-For, so rate limiting works per visitor and not for everyone at once.
+// real visitor IP behind a proxy, used by the rate limiter
 app.set('trust proxy', config.trustProxy);
 app.use(securityHeaders);
 app.use(express.json({ limit: '100kb' }));
 
-// ---------- API ----------
+// API
 const api = express.Router();
 api.use(loadUser); // attaches req.user when a valid token is sent
 api.use('/auth', require('./server/routes/auth'));
@@ -36,18 +32,14 @@ api.get('/health', async (req, res) => {
 api.use((req, res) => res.status(404).json({ error: 'API endpoint not found' }));
 app.use('/api', api);
 
-// ---------- Front-end ----------
-// `extensions` lets /restaurant?id=3 serve public/restaurant.html
-// `no-cache` = always revalidate with the ETag, so edits show up immediately
+// Front-end: /restaurant serves public/restaurant.html
 app.use(express.static(path.join(__dirname, 'public'), {
   extensions: ['html'],
   setHeaders: (res) => res.set('Cache-Control', 'no-cache'),
 }));
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
 
-// ---------- Errors ----------
-// Every thrown error (including async ones — Express 5 forwards them) ends here.
-// eslint-disable-next-line no-unused-vars
+// Error handler
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Request body is not valid JSON' });
   if (err.status && err.status < 500) {
@@ -63,46 +55,41 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(config.port, async (listenErr) => {
-  // Express 5 passes listen errors here instead of throwing. Without this check a
-  // second copy of the server (port already taken) would look like it started
-  // while the browser keeps talking to the old one.
   if (listenErr) {
     if (listenErr.code === 'EADDRINUSE') {
-      console.error(`\n  ❌ Port ${config.port} is already in use — Dämdi (or another app) is already running.`);
-      console.error('     Stop the other copy (Ctrl+C in its terminal) or set a different PORT in .env.\n');
+      console.error(`\nPort ${config.port} is already in use. Stop the other copy or set a different PORT in .env.\n`);
     } else {
-      console.error(`\n  ❌ Could not start the server: ${listenErr.message}\n`);
+      console.error(`\nCould not start the server: ${listenErr.message}\n`);
     }
     process.exit(1);
   }
-  console.log(`\n  🍽️  Dämdi (Food Advisor) running at http://localhost:${config.port}\n`);
+  console.log(`\nServer running on port ${config.port}: http://localhost:${config.port}`);
   try {
     await pool.query('SELECT 1 FROM users LIMIT 1');
-    console.log(`  ✅ Connected to MySQL database "${config.db.database}"\n`);
-    // database created by an older version of the app? (no nutrition columns / feedback table)
+    console.log(`Connected to MySQL (database "${config.db.database}")\n`);
+    // old database without the nutrition columns or the feedback table?
     const [[{ n }]] = await pool.query(
       `SELECT COUNT(*) AS n FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'dishes' AND column_name = 'calories'`
     );
     const [fb] = await pool.query("SHOW TABLES LIKE 'feedback'");
     if (!n || !fb.length) {
-      console.warn('  ⚠️  Your database is from an older version of Dämdi.');
-      console.warn('     Run "npm run db:setup" once to update it (this resets the sample data).\n');
+      console.warn('Warning: the database is out of date. Run "npm run db:setup" (this resets the sample data).\n');
     }
   } catch (err) {
     if (['ER_BAD_DB_ERROR', 'ER_NO_SUCH_TABLE'].includes(err.code)) {
-      // first run on this computer: create the database and sample data automatically
-      console.log('  ℹ️  Database not found — creating it with sample data (first run only)…');
+      // first run: create the database with sample data
+      console.log('Database not found. Creating it with sample data...');
       try {
         await require('./database/setup').setupDatabase();
-        console.log(`  ✅ Ready! Open http://localhost:${config.port}\n`);
+        console.log(`Connected to MySQL. Ready at http://localhost:${config.port}\n`);
       } catch (setupErr) {
-        console.error(`  ❌ Could not create the database: ${setupErr.message}\n`);
+        console.error(`Could not create the database: ${setupErr.message}\n`);
       }
     } else {
-      console.warn(`  ⚠️  Database problem: ${err.message}`);
-      if (err.code === 'ER_ACCESS_DENIED_ERROR') console.warn('     Check DB_USER / DB_PASSWORD in the .env file.');
-      if (err.code === 'ECONNREFUSED') console.warn('     Is the MySQL server running?');
+      console.warn(`Database error: ${err.message}`);
+      if (err.code === 'ER_ACCESS_DENIED_ERROR') console.warn('Check DB_USER and DB_PASSWORD in the .env file.');
+      if (err.code === 'ECONNREFUSED') console.warn('Is the MySQL server running?');
       console.warn('');
     }
   }

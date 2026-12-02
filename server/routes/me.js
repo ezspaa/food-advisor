@@ -1,4 +1,4 @@
-// FR6 — view/update own profile, FR5 — list own reviews, FR7 — favourites.
+// FR6 - view/update own profile, FR5 - list own reviews, FR7 - favourites.
 const express = require('express');
 const { query, one } = require('../db');
 const { validate, id } = require('../utils/validate');
@@ -11,7 +11,7 @@ const { publicUser } = require('./auth');
 const router = express.Router();
 router.use(requireAuth);
 
-// GET /api/me — profile with personal statistics
+// GET /api/me - profile with personal statistics
 router.get('/', async (req, res) => {
   const stats = await one(
     `SELECT (SELECT COUNT(*) FROM reviews WHERE user_id = ?) AS reviews,
@@ -23,7 +23,7 @@ router.get('/', async (req, res) => {
   res.json({ user: publicUser(req.user), stats });
 });
 
-// PUT /api/me — update profile details
+// PUT /api/me - update profile details
 router.put('/', async (req, res) => {
   const data = validate(req.body, {
     name: { type: 'string', required: true, min: 2, max: 80, label: 'Full name' },
@@ -42,7 +42,7 @@ router.put('/', async (req, res) => {
   res.json({ user: publicUser(user), message: 'Profile updated' });
 });
 
-// PUT /api/me/password — change password (logs out other devices)
+// PUT /api/me/password - change password (logs out other devices)
 router.put('/password', async (req, res) => {
   const data = validate(req.body, {
     current_password: { type: 'string', required: true, max: 72, label: 'Current password' },
@@ -57,7 +57,7 @@ router.put('/password', async (req, res) => {
   res.json({ message: 'Password changed. Other devices have been logged out.' });
 });
 
-// DELETE /api/me — delete own account (password confirmation required)
+// DELETE /api/me - delete own account (password confirmation required)
 router.delete('/', async (req, res) => {
   const data = validate(req.body, { password: { type: 'string', required: true, max: 72 } });
   const user = await one('SELECT password_hash FROM users WHERE id = ?', [req.user.id]);
@@ -72,7 +72,7 @@ router.delete('/', async (req, res) => {
   res.json({ message: 'Your account has been deleted' });
 });
 
-// GET /api/me/reviews — every review I have written
+// GET /api/me/reviews - every review I have written
 router.get('/reviews', async (req, res) => {
   const items = await query(
     `SELECT rv.id, rv.rating, rv.title, rv.comment, rv.visit_date, rv.status, rv.owner_reply, rv.owner_reply_at,
@@ -96,13 +96,13 @@ router.get('/favorites', async (req, res) => {
   res.json({ items });
 });
 
-// GET /api/me/favorites/ids — lightweight list used to paint heart icons
+// GET /api/me/favorites/ids - lightweight list used to paint heart icons
 router.get('/favorites/ids', async (req, res) => {
   const rows = await query('SELECT restaurant_id FROM favorites WHERE user_id = ?', [req.user.id]);
   res.json({ ids: rows.map((r) => r.restaurant_id) });
 });
 
-// POST /api/me/favorites/sync — merge favourites a guest saved in localStorage
+// POST /api/me/favorites/sync - merge favourites a guest saved in localStorage
 router.post('/favorites/sync', async (req, res) => {
   const ids = (Array.isArray(req.body && req.body.ids) ? req.body.ids : [])
     .map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 100);
@@ -117,7 +117,7 @@ router.post('/favorites/sync', async (req, res) => {
   res.json({ ids: rows.map((r) => r.restaurant_id) });
 });
 
-// PUT /api/me/favorites/:restaurantId — save
+// PUT /api/me/favorites/:restaurantId - save
 router.put('/favorites/:restaurantId', async (req, res) => {
   const restaurantId = id(req.params.restaurantId);
   const r = await one("SELECT id FROM restaurants WHERE id = ? AND status = 'approved'", [restaurantId]);
@@ -126,7 +126,7 @@ router.put('/favorites/:restaurantId', async (req, res) => {
   res.json({ favorite: true, message: 'Saved to favourites' });
 });
 
-// DELETE /api/me/favorites/:restaurantId — remove
+// DELETE /api/me/favorites/:restaurantId - remove
 router.delete('/favorites/:restaurantId', async (req, res) => {
   await query('DELETE FROM favorites WHERE user_id = ? AND restaurant_id = ?', [req.user.id, id(req.params.restaurantId)]);
   res.json({ favorite: false, message: 'Removed from favourites' });

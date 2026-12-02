@@ -1,12 +1,10 @@
-/* Explore page — FR2 search & filter (restaurants and dishes).
-   The filter state lives in the URL query string, so every result page can be
-   bookmarked or shared; the preferred grid/list layout is kept in localStorage. */
+// Explore page: search and filters (FR2)
 $(async function () {
   'use strict';
 
   const SORTS = {
-    restaurants: [['recommended', 'Recommended'], ['rating', 'Highest rated'], ['reviews', 'Most reviewed'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['name', 'Name A–Z'], ['newest', 'Newest']],
-    dishes: [['recommended', 'Recommended'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['calories_asc', 'Fewest calories'], ['protein_desc', 'Most protein'], ['name', 'Name A–Z']],
+    restaurants: [['recommended', 'Recommended'], ['rating', 'Highest rated'], ['reviews', 'Most reviewed'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['name', 'Name A-Z'], ['newest', 'Newest']],
+    dishes: [['recommended', 'Recommended'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['calories_asc', 'Fewest calories'], ['protein_desc', 'Most protein'], ['name', 'Name A-Z']],
   };
   const FIELDS = ['q', 'city', 'cuisine', 'category', 'minRating', 'price', 'maxPrice', 'openNow', 'vegetarian', 'spicy', 'for', 'maxCalories', 'free', 'sort', 'page'];
   const FOR_LABELS = { sport: '💪 High protein', light: '🥗 Light', kids: '👶 Kids', sharing: '👥 Sharing', halal: '✅ Halal', vegan: '🌱 Vegan', gluten_free: '🌾 Gluten-free' };
@@ -27,7 +25,7 @@ $(async function () {
     history.replaceState(null, '', '/restaurants' + (p.toString() ? '?' + p : ''));
   }
 
-  /* ---------- form <-> state ---------- */
+  // form <-> state
   function paintForm() {
     const dishes = state.mode === 'dishes';
     $('[data-mode]').removeClass('active').attr('aria-selected', false).filter(`[data-mode=${state.mode}]`).addClass('active').attr('aria-selected', true);
@@ -35,8 +33,8 @@ $(async function () {
     $('[data-for=restaurants]').toggle(!dishes);
     $('#pageTitle').text(dishes ? 'Search dishes' : 'Explore restaurants');
     $('#crumb').text(dishes ? 'Dishes' : 'Restaurants');
-    $('#pageSub').text(dishes ? 'Find a specific dish across every menu — filter by price, diet and spice.' : 'Filter by cuisine, city, rating and price to find the perfect place.');
-    document.title = (dishes ? 'Search dishes' : 'Explore restaurants') + ' — Dämdi';
+    $('#pageSub').text(dishes ? 'Find a specific dish across every menu - filter by price, diet and spice.' : 'Filter by cuisine, city, rating and price to find the perfect place.');
+    document.title = (dishes ? 'Search dishes' : 'Explore restaurants') + ' - Dämdi';
 
     $('#fQ').val(state.q || '');
     $('#fCity').val(state.city || '');
@@ -74,11 +72,11 @@ $(async function () {
     load();
   }
 
-  /* ---------- active filter chips ---------- */
+  // active filter chips
   function paintChips() {
     const chips = [];
     const chip = (key, label) => chips.push(`<button type="button" class="chip chip-sm" data-remove="${key}">${label} <span class="x" aria-hidden="true">×</span><span class="sr-only">remove filter</span></button>`);
-    if (state.q) chip('q', `“${FA.esc(state.q)}”`);
+    if (state.q) chip('q', `"${FA.esc(state.q)}"`);
     if (state.city) chip('city', '📍 ' + FA.esc(state.city));
     if (state.cuisine) { const c = meta.cuisines.find((x) => String(x.id) === String(state.cuisine)); if (c) chip('cuisine', `${FA.esc(c.emoji)} ${FA.esc(c.name)}`); }
     if (state.minRating) chip('minRating', `★ ${state.minRating}+`);
@@ -98,7 +96,7 @@ $(async function () {
     $('#activeFilters').html(chips.join(''));
   }
 
-  /* ---------- results ---------- */
+  // results
   async function load() {
     const id = ++request;
     const dishes = state.mode === 'dishes';
@@ -132,13 +130,13 @@ $(async function () {
     let html = btn(page - 1, '‹', `aria-label="Previous page" ${page === 1 ? 'disabled' : ''}`);
     for (let p = 1; p <= pages; p++) {
       if (p === 1 || p === pages || Math.abs(p - page) <= 1) html += btn(p, p, p === page ? 'class="active" aria-current="page"' : '');
-      else if (Math.abs(p - page) === 2) html += '<button type="button" disabled>…</button>';
+      else if (Math.abs(p - page) === 2) html += '<button type="button" disabled>...</button>';
     }
     html += btn(page + 1, '›', `aria-label="Next page" ${page === pages ? 'disabled' : ''}`);
     $('#pagination').html(html);
   }
 
-  /* ---------- events ---------- */
+  // events
   $('[data-mode]').on('click', function () {
     const mode = $(this).data('mode');
     if (mode !== state.mode) set({ mode, sort: '' });
@@ -193,7 +191,7 @@ $(async function () {
   $('#openFilters').on('click', () => toggleDrawer(true)).prepend(FA.icon('filter') + ' ');
   $('#applyMobile, .filters-backdrop').on('click', () => toggleDrawer(false));
 
-  /* ---------- boot ---------- */
+  // boot
   paintForm();
   load();
   try {

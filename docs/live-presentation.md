@@ -1,6 +1,6 @@
-# 🎤 Dämdi — живая защита CW1.2
+# 🎤 Dämdi - живая защита CW1.2
 
-**Среда, 2 декабря · 9:00–13:00 · Room 121 · CE-202**
+**Среда, 2 декабря · 9:00-13:00 · Room 121 · CE-202**
 ~**6 минут** + Q&A. Выступают и отвечают **все четверо**. Кто не пришёл, получает «absent» за CW1.2. Если кто-то не может прийти, он должен заранее подать **mitigating circumstances**.
 
 Структура, как просил учитель: **1) intro → 2) architecture → 3) live demo всех функций (бо́льшая часть времени) → 4) code structure → 5) contribution table**, потом Q&A про **структуру и детали кода**.
@@ -13,13 +13,13 @@
 
 | Время | Кто | Часть | Что на экране |
 |---|---|---|---|
-| 0:00–0:25 | Мадина | 1. Intro | Слайды 1–2 |
-| 0:25–1:00 | Мирас | 2. Architecture | Слайд 3 (слайд 4 пролистать) |
-| 1:00–2:30 | Замира | 3. Demo: guest + customer (FR1–FR7) | Сайт |
-| 2:30–3:45 | Мирас | 3. Demo: owner (FR8–FR10) | Сайт |
-| 3:45–4:50 | Ильяс | 3. Demo: admin (FR11–FR13) | Сайт |
-| 4:50–5:40 | Мадина | 4. Code structure + 5. Team | Слайды 5–6 |
-| 5:40–5:50 | Мадина | Конец → Q&A | Слайд 7 |
+| 0:00-0:25 | Мадина | 1. Intro | Слайды 1-2 |
+| 0:25-1:00 | Мирас | 2. Architecture | Слайд 3 (слайд 4 пролистать) |
+| 1:00-2:30 | Замира | 3. Demo: guest + customer (FR1-FR7) | Сайт |
+| 2:30-3:45 | Мирас | 3. Demo: owner (FR8-FR10) | Сайт |
+| 3:45-4:50 | Ильяс | 3. Demo: admin (FR11-FR13) | Сайт |
+| 4:50-5:40 | Мадина | 4. Code structure + 5. Team | Слайды 5-6 |
+| 5:40-5:50 | Мадина | Конец → Q&A | Слайд 7 |
 
 **Демо занимает 3:50 из 5:50**, как и требует учитель («most of your time»).
 
@@ -51,10 +51,10 @@ npm start
 
 ---
 
-## 1. Мадина: Intro (0:00–0:25), слайды 1–2
+## 1. Мадина: Intro (0:00-0:25), слайды 1-2
 
 **Слайд 1:**
-> **Good morning! We are Group 4 from CE-202. Our Food Advisor web application is called Dämdi — it means "tasty" in Kazakh. I'm Madina, and this is Zamira, Ilyas and Miras.**
+> **Good morning! We are Group 4 from CE-202. Our Food Advisor web application is called Dämdi - it means "tasty" in Kazakh. I'm Madina, and this is Zamira, Ilyas and Miras.**
 
 (Когда называешь имена, показывай рукой на каждого.)
 
@@ -63,12 +63,12 @@ npm start
 
 ---
 
-## 2. Мирас: Architecture (0:25–1:00), слайд 3
+## 2. Мирас: Architecture (0:25-1:00), слайд 3
 
 Веди рукой или мышкой по схеме: **Client → Server → Data**.
 > **Dämdi has three layers. The browser uses HTML, CSS and jQuery, and talks to our server only with AJAX and JSON.
 > The server is Node.js with Express. It has a REST API, checks the login token and the user's role on every request, and validates all input.
-> The data is in MySQL — ten tables with foreign keys. All SQL uses placeholders, so SQL injection is not possible.
+> The data is in MySQL - ten tables with foreign keys. All SQL uses placeholders, so SQL injection is not possible.
 > We used only the course technologies.** *(здесь листаешь слайд 4 и сразу дальше)*
 > **Now Zamira will show the site live.**
 
@@ -76,7 +76,7 @@ npm start
 
 ---
 
-## 3a. Замира: guest и customer (1:00–2:30), FR1–FR7
+## 3a. Замира: guest и customer (1:00-2:30), FR1-FR7
 
 Начинаешь на главной, **без входа**.
 
@@ -87,35 +87,35 @@ npm start
 | **Restaurants** → фильтр по городу **Aktobe**, кухне, рейтингу **4.0+**, галочка **Open now** | **On the Explore page I can filter by city, cuisine, rating and price, or show only places open now.** *(FR2)* |
 | Открыть ресторан → меню → клик по блюду (окно с калориями) | **This is a restaurant page with its menu. Every dish has nutrition facts and allergens.** *(FR3)* |
 | **Sign up** → имя `Zamira Demo`, email `zamira@demo.kz`, пароль `Password123` два раза, галочка «I agree» → **Create account** | **Now I register a new customer account.** *(FR1)* |
-| Открыть любой ресторан → **Write a review** → 5 звёзд, заголовок `Great plov`, текст `Very tasty plov and fast service.` → опубликовать | **I write a review…** *(FR4)* |
-| У своего отзыва **Edit** → поменять на 4 звезды → сохранить | **…and I can edit or delete my own review. The average rating updates straight away.** *(FR5)* |
+| Открыть любой ресторан → **Write a review** → 5 звёзд, заголовок `Great plov`, текст `Very tasty plov and fast service.` → опубликовать | **I write a review...** *(FR4)* |
+| У своего отзыва **Edit** → поменять на 4 звезды → сохранить | **...and I can edit or delete my own review. The average rating updates straight away.** *(FR5)* |
 | Сердечко ❤ на ресторане | **I save the restaurant to my favourites.** *(FR7)* |
-| **Profile** → изменить город → **Save**. Показать **Favourites** и **Browsing history** | **In my profile I can update my details, and see my favourites, recently viewed restaurants and recent searches — the history is kept in localStorage.** *(FR6, FR7)* |
+| **Profile** → изменить город → **Save**. Показать **Favourites** и **Browsing history** | **In my profile I can update my details, and see my favourites, recently viewed restaurants and recent searches - the history is kept in localStorage.** *(FR6, FR7)* |
 | Меню справа вверху → **Log out** | **And I log out. Miras will show the owner side.** *(FR1)* |
 
 💡 Новый аккаунт хорош тем, что у него ещё нет отзывов, поэтому **отзыв можно оставить в любом ресторане**.
 
 ---
 
-## 3b. Мирас: owner (2:30–3:45), FR8–FR10
+## 3b. Мирас: owner (2:30-3:45), FR8-FR10
 
 **Log in** → демо-кнопка **Owner**.
 
 | Клик | Говоришь |
 |---|---|
-| **Dashboard** | **This is the owner dashboard: average rating, reviews per month and the rating breakdown — calculated in SQL with AVG, COUNT and GROUP BY.** *(FR10)* |
-| **+ Add restaurant** → название `Dämdi Demo Café`, кухня **Kazakh**, описание `A cosy café for the live demo of Dämdi.`, город `Aktobe`, адрес `Abai Avenue 1`, цена **₸₸** → **Save** | **I add a new restaurant. It starts as pending — not public until an admin approves it.** *(FR8)* |
+| **Dashboard** | **This is the owner dashboard: average rating, reviews per month and the rating breakdown - calculated in SQL with AVG, COUNT and GROUP BY.** *(FR10)* |
+| **+ Add restaurant** → название `Dämdi Demo Café`, кухня **Kazakh**, описание `A cosy café for the live demo of Dämdi.`, город `Aktobe`, адрес `Abai Avenue 1`, цена **₸₸** → **Save** | **I add a new restaurant. It starts as pending - not public until an admin approves it.** *(FR8)* |
 | У **Dastarkhan House** нажать **Edit** → поменять время закрытия → **Save** | **I can edit my own restaurant, and delete it with this button.** *(FR8, на Delete только показываешь, не нажимаешь)* |
-| **Menu** → **Add dish**: `Demo Baursak`, **Starters**, цена `800` → **Save** | **I add a dish to the menu…** *(FR9)* |
-| У этого блюда выключить переключатель **Available** (блюдо закончилось), потом **Delete** | **…mark it as sold out, and delete it.** *(FR9)* |
+| **Menu** → **Add dish**: `Demo Baursak`, **Starters**, цена `800` → **Save** | **I add a dish to the menu...** *(FR9)* |
+| У этого блюда выключить переключатель **Available** (блюдо закончилось), потом **Delete** | **...mark it as sold out, and delete it.** *(FR9)* |
 | **Reviews** → **Reply** на любой отзыв → `Thank you for visiting!` → **Save** | **I can reply to guest reviews, and the reply is shown publicly.** *(FR10)* |
-| **Log out** | **An owner can only change their own restaurants — the server checks owner_id on every request. Ilyas will show the admin panel.** |
+| **Log out** | **An owner can only change their own restaurants - the server checks owner_id on every request. Ilyas will show the admin panel.** |
 
 📋 Тексты для формы ресторана скопируй заранее в Заметки, чтобы вставлять через **Cmd+V**, а не печатать.
 
 ---
 
-## 3c. Ильяс: admin (3:45–4:50), FR11–FR13
+## 3c. Ильяс: admin (3:45-4:50), FR11-FR13
 
 **Log in** → демо-кнопка **Admin**.
 
@@ -130,13 +130,13 @@ npm start
 
 ---
 
-## 4–5. Мадина: code structure + team (4:50–5:40), слайды 5–6
+## 4-5. Мадина: code structure + team (4:50-5:40), слайды 5-6
 
 **Cmd+`** → окно со слайдами → **слайд 5**:
 > **Our code is organised by responsibility. server.js starts Express. The routes folder has the REST API, one file per area. The middleware checks login and roles. The database folder has the schema, sample data and a MySQL dump. The public folder has the pages, CSS and jQuery scripts. And we have 42 automated tests.**
 
 **Слайд 6** (→):
-> **This is our contribution table.** *(называешь каждого коротко, показывая строку)* **I was the reporter — documentation, slides and video. Zamira led the front end, Miras the back end, and Ilyas the database and testing.**
+> **This is our contribution table.** *(называешь каждого коротко, показывая строку)* **I was the reporter - documentation, slides and video. Zamira led the front end, Miras the back end, and Ilyas the database and testing.**
 
 **Слайд 7** (→):
 > **Thank you! We're happy to answer your questions.**
@@ -145,23 +145,23 @@ npm start
 
 ## ❓ Q&A: «In the Q&A, you will be asked about the structure and details of your code»
 
-Учитель будет спрашивать **по коду**. Каждый должен уметь **открыть VS Code и показать 2–3 места из своей части**. Ответы на типовые вопросы есть в [`qa-cheatsheet.md`](qa-cheatsheet.md), а ниже то, что **показать в коде**.
+Учитель будет спрашивать **по коду**. Каждый должен уметь **открыть VS Code и показать 2-3 места из своей части**. Ниже то, что **показать в коде**.
 
 ### Мадина: общая структура
 | Покажи | Где | Скажи |
 |---|---|---|
-| Дерево папок | левая панель VS Code | **Routes, middleware, utils, database, public, tests — each folder has one job.** |
-| Как подключаются маршруты | `server.js`, строки 23–31 | **Each area of the API is a separate router file, mounted under /api.** |
+| Дерево папок | левая панель VS Code | **Routes, middleware, utils, database, public, tests - each folder has one job.** |
+| Как подключаются маршруты | `server.js`, строки 19-27 | **Each area of the API is a separate router file, mounted under /api.** |
 | Таблица требований | `README.md`, раздел 4 | **This table maps every functional requirement to its page, API and SQL.** |
 
 ### Замира: front-end
 | Покажи | Где | Скажи |
 |---|---|---|
-| Все AJAX-запросы | `public/js/core.js`, строка 50 (`FA.api`) | **Every request goes through this function: it adds the token and sends JSON.** |
-| Web Storage | `public/js/core.js`, строка 17 (`makeStore`), 33 | **A small wrapper around localStorage and sessionStorage.** |
-| Защита от XSS | `public/js/core.js`, строка 83 (`FA.esc`) | **We escape all user text before putting it into the page.** |
-| Фильтры в адресе | `public/js/explore.js`, строки 18–27 | **The filters are saved in the URL, so results can be shared.** |
-| Синхронизация избранного | `public/js/core.js`, строка 544 | **Guest favourites are sent to the server after login.** |
+| Все AJAX-запросы | `public/js/core.js`, строка 41 (`FA.api`) | **Every request goes through this function: it adds the token and sends JSON.** |
+| Web Storage | `public/js/core.js`, строка 8 (`makeStore`), 24 | **A small wrapper around localStorage and sessionStorage.** |
+| Защита от XSS | `public/js/core.js`, строка 74 (`FA.esc`) | **We escape all user text before putting it into the page.** |
+| Фильтры в адресе | `public/js/explore.js`, строки 16-25 | **The filters are saved in the URL, so results can be shared.** |
+| Синхронизация избранного | `public/js/core.js`, строка 535 | **Guest favourites are sent to the server after login.** |
 
 ### Мирас: back-end
 | Покажи | Где | Скажи |
@@ -169,19 +169,19 @@ npm start
 | Проверка роли | `server/middleware/auth.js` (`requireRole`) | **If the role is wrong, the server returns 403.** |
 | Логин | `server/routes/auth.js`, строка 53 | **We check the password and create a random token; only its hash is stored.** |
 | Хеш пароля | `server/utils/password.js` | **scrypt with a random salt, compared in constant time.** |
-| Свой ресторан | `server/routes/owner.js`, строка 17 (`owner_id = ?`) | **Every owner query checks owner_id, so you can't edit someone else's restaurant.** |
-| Валидация | `server/utils/validate.js`, строка 93 | **The same rules run on the client and on the server.** |
+| Свой ресторан | `server/routes/owner.js`, строка 14 (`owner_id = ?`) | **Every owner query checks owner_id, so you can't edit someone else's restaurant.** |
+| Валидация | `server/utils/validate.js`, строка 85 | **The same rules run on the client and on the server.** |
 
 ### Ильяс: база и тесты
 | Покажи | Где | Скажи |
 |---|---|---|
-| Таблица отзывов | `database/schema.sql`, строка 135 | **CHECK rating 1–5, UNIQUE one review per user per restaurant, foreign keys with CASCADE.** |
-| Блокировка | `server/routes/admin.js`, строка 90 | **When we block a user, we delete their sessions, so they are logged out.** |
-| Одобрение ресторана | `server/routes/admin.js`, строка 142 | **The admin changes the status from pending to approved.** |
-| Тесты | `tests/api.test.js` + запуск `npm test` | **42 tests grouped by functional requirement — all pass.** |
+| Таблица отзывов | `database/schema.sql`, строка 117 | **CHECK rating 1-5, UNIQUE one review per user per restaurant, foreign keys with CASCADE.** |
+| Блокировка | `server/routes/admin.js`, строка 89 | **When we block a user, we delete their sessions, so they are logged out.** |
+| Одобрение ресторана | `server/routes/admin.js`, строка 141 | **The admin changes the status from pending to approved.** |
+| Тесты | `tests/api.test.js` + запуск `npm test` | **42 tests grouped by functional requirement - all pass.** |
 
 ### Если не знаешь ответ
-> **"That part was done by Miras — Miras, can you explain?"**
-Это нормально. Плохо — выдумывать.
+> **"That part was done by Miras - Miras, can you explain?"**
+Это нормально. Плохо - выдумывать.
 
 **Вопрос про свой вклад** («What did you do?») задают **каждому**. Отвечать **правду**, своими словами и с примером.

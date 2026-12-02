@@ -1,5 +1,4 @@
-/* Home page: hero search, headline stats, featured / top-rated lists,
-   cuisines, popular dishes and "recently viewed" from localStorage. */
+// Home page
 $(async function () {
   'use strict';
 
@@ -45,7 +44,7 @@ $(async function () {
     }, 2400);
   }
 
-  /* ---------- "What should I eat?" roulette ---------- */
+  // "What should I eat?" roulette
   let spinning = false;
   const reelItem = (d) => `<div class="reel-item">${d.image_url ? `<img src="${FA.esc(d.image_url)}" alt="">` : '<span class="ph">🍽️</span>'}
     <div><b>${FA.esc(d.name)}</b><small>${FA.esc(d.restaurant)} · ${FA.money(d.price)}${d.calories ? ' · ' + d.calories + ' kcal' : ''}</small></div></div>`;
@@ -65,7 +64,7 @@ $(async function () {
       if (!res.items.length) {
         $('#reel').empty();
         $('.reel-window').addClass('idle');
-        $('#reelEmpty').show().html('<div><span class="big">🤷</span>No dishes match these settings — try a bigger budget or another mood.</div>');
+        $('#reelEmpty').show().html('<div><span class="big">🤷</span>No dishes match these settings - try a bigger budget or another mood.</div>');
         return;
       }
       $('#reelEmpty').hide();
@@ -98,7 +97,7 @@ $(async function () {
     }
   });
 
-  /* ---------- "Picked for you" — cuisines from favourites + recently viewed ---------- */
+  // "Picked for you" - cuisines from favourites + recently viewed
   async function loadForYou() {
     const views = FA.recent.views();
     const favIds = [...FA.fav.ids];
@@ -119,7 +118,7 @@ $(async function () {
     let res = await FA.api('GET', '/restaurants', { cuisines: top.join(','), exclude: seen.join(','), sort: 'rating', limit: 4 });
     if (res.items.length < 2) res = await FA.api('GET', '/restaurants', { cuisines: top.join(','), sort: 'rating', limit: 4 });
     if (!res.items.length) return;
-    $('#forYouWhy').html(`Because you like <b>${top.map((id) => FA.esc(names[id])).join(', ')}</b> — saved and viewed on this device.`);
+    $('#forYouWhy').html(`Because you like <b>${top.map((id) => FA.esc(names[id])).join(', ')}</b> - saved and viewed on this device.`);
     $('#forYouGrid').html(res.items.map(FA.restaurantCard).join(''));
     $('#forYouSection').removeClass('hidden');
   }

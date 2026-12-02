@@ -1,16 +1,11 @@
-/* =====================================================================
-   Reusable forms (modals) shared by several pages:
-     FA.reviewModal      write / edit a review          (restaurant, profile)
-     FA.restaurantModal  create / edit a restaurant     (owner, admin)
-     FA.dishModal        create / edit a dish           (owner)
-   ===================================================================== */
+// Review, restaurant and dish forms
 (function ($, FA) {
   'use strict';
 
   const RATING_WORDS = ['', 'Terrible', 'Poor', 'Average', 'Very good', 'Excellent'];
   const today = () => new Date().toISOString().slice(0, 10);
 
-  /* ---------- Review (FR4 / FR5) ---------- */
+  // Review (FR4 / FR5)
   FA.reviewModal = function ({ restaurantId, restaurantName, review, onDone }) {
     const editing = !!review;
     // a draft of a NEW review is kept in sessionStorage so it survives a refresh
@@ -44,7 +39,7 @@
         <div class="field">
           <label for="rv-date">Date of visit</label>
           <input class="input" type="date" id="rv-date" name="visit_date" max="${today()}" data-not-future value="${FA.esc((v.visit_date || '').slice(0, 10))}">
-          <span class="hint">Optional — helps other diners judge how recent your experience is.</span>
+          <span class="hint">Optional - helps other diners judge how recent your experience is.</span>
         </div>
         ${!editing ? '<p class="hint muted" style="font-size:12.5px">Your draft is saved automatically in this browser tab until you publish it.</p>' : ''}`,
       onOpen($form) {
@@ -78,7 +73,7 @@
     } catch (e) { FA.toast(e.message, 'error'); }
   };
 
-  /* ---------- Restaurant (FR8 / FR12) ---------- */
+  // Restaurant (FR8 / FR12)
   const CITIES = ['Aktobe', 'Almaty', 'Astana', 'Shymkent', 'Karaganda', 'Atyrau', 'Aktau'];
 
   FA.restaurantModal = function ({ restaurant, cuisines, endpoint, method, onDone, title }) {
@@ -97,11 +92,11 @@
           <div class="field"><label for="rf-name">Restaurant name <span class="req">*</span></label>
             <input class="input" id="rf-name" name="name" required minlength="2" maxlength="100" value="${FA.esc(r.name || '')}"></div>
           <div class="field"><label for="rf-cuisine">Cuisine <span class="req">*</span></label>
-            <select class="select" id="rf-cuisine" name="cuisine_id" required data-label="Cuisine"><option value="">Choose…</option>${cuisineOptions}</select></div>
+            <select class="select" id="rf-cuisine" name="cuisine_id" required data-label="Cuisine"><option value="">Choose...</option>${cuisineOptions}</select></div>
         </div>
         <div class="field"><label for="rf-desc">Description <span class="req">*</span></label>
           <textarea class="textarea" id="rf-desc" name="description" required minlength="20" maxlength="1500" data-counter
-            placeholder="What makes your place special? Atmosphere, signature dishes, who it is perfect for…">${FA.esc(r.description || '')}</textarea>
+            placeholder="What makes your place special? Atmosphere, signature dishes, who it is perfect for...">${FA.esc(r.description || '')}</textarea>
           <div class="char-count">${(r.description || '').length} / 1500</div></div>
         <div class="form-row">
           <div class="field"><label for="rf-city">City <span class="req">*</span></label>
@@ -124,7 +119,7 @@
             <span class="hint">Closing after midnight is fine (e.g. 12:00 → 02:00).</span></div>
         </div>
         <div class="field"><label for="rf-img">Cover image URL</label>
-          <input class="input" type="url" id="rf-img" name="image_url" maxlength="500" placeholder="https://images.unsplash.com/…" value="${FA.esc(r.image_url || '')}">
+          <input class="input" type="url" id="rf-img" name="image_url" maxlength="500" placeholder="https://images.unsplash.com/..." value="${FA.esc(r.image_url || '')}">
           <div class="img-preview" style="margin-top:8px;border-radius:12px;overflow:hidden;max-height:180px;${r.image_url ? '' : 'display:none'}"><img src="${FA.esc(r.image_url || '')}" alt="Cover preview" style="width:100%;height:180px;object-fit:cover"></div></div>`,
       onOpen($form) {
         $form.on('input', '[name=image_url]', FA.debounce(function () {
@@ -143,7 +138,7 @@
     });
   };
 
-  /* ---------- Dish (FR9) ---------- */
+  // Dish (FR9)
   FA.dishModal = function ({ dish, endpoint, method, onDone }) {
     const d = dish || { category: 'Mains', is_available: 1 };
     const cats = ['Starters', 'Mains', 'Sides', 'Desserts', 'Drinks'].map((c) => `<option ${d.category === c ? 'selected' : ''}>${c}</option>`).join('');

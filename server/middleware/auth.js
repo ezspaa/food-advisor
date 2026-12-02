@@ -1,11 +1,9 @@
-// Authentication + role-based access control (RBAC).
-// The client sends `Authorization: Bearer <token>`; we look up the SHA-256 hash
-// of that token in the sessions table. Roles are always checked on the server.
+// Token login and role checks. The token's SHA-256 hash is stored in sessions.
 const { one } = require('../db');
 const { sha256 } = require('../utils/password');
 const { HttpError } = require('../utils/http-error');
 
-/** Attach req.user when a valid, unexpired token is present (never fails). */
+// Attach req.user when a valid, unexpired token is present (never fails).
 async function loadUser(req, res, next) {
   const header = req.get('authorization') || '';
   if (header.startsWith('Bearer ')) {
@@ -25,13 +23,13 @@ async function loadUser(req, res, next) {
   next();
 }
 
-/** Reject anonymous requests with 401. */
+// Reject anonymous requests with 401.
 function requireAuth(req, res, next) {
   if (!req.user) throw new HttpError(401, 'Please log in to continue');
   next();
 }
 
-/** Allow only the listed roles, e.g. requireRole('admin'). */
+// Allow only the listed roles, e.g. requireRole('admin').
 function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user) throw new HttpError(401, 'Please log in to continue');

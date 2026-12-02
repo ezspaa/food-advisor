@@ -1,5 +1,4 @@
-/* Runs in <head> before the page is painted so there is no light/dark flash.
-   The chosen theme is remembered in localStorage (Web Storage). */
+// Runs before the page is drawn, so there is no light/dark flash
 (function () {
   try {
     var saved = JSON.parse(localStorage.getItem('fa.theme'));

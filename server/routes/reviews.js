@@ -1,4 +1,4 @@
-// FR5 — edit/delete own review, plus "helpful" votes and reporting (FR13 input).
+// FR5 - edit/delete own review, plus "helpful" votes and reporting (FR13 input).
 const express = require('express');
 const { query, one } = require('../db');
 const { validate, id } = require('../utils/validate');
@@ -14,7 +14,7 @@ async function ownReview(reviewId, user) {
   return review;
 }
 
-// PUT /api/reviews/:id — the author edits their review
+// PUT /api/reviews/:id - the author edits their review
 router.put('/:id', requireRole('customer'), async (req, res) => {
   const review = await ownReview(id(req.params.id), req.user);
   const data = validate(req.body, {
@@ -30,14 +30,14 @@ router.put('/:id', requireRole('customer'), async (req, res) => {
   res.json({ message: 'Your review has been updated' });
 });
 
-// DELETE /api/reviews/:id — the author deletes their review
+// DELETE /api/reviews/:id - the author deletes their review
 router.delete('/:id', requireAuth, async (req, res) => {
   const review = await ownReview(id(req.params.id), req.user);
   await query('DELETE FROM reviews WHERE id = ?', [review.id]);
   res.json({ message: 'Your review has been deleted' });
 });
 
-// POST /api/reviews/:id/helpful — toggle a "helpful" vote
+// POST /api/reviews/:id/helpful - toggle a "helpful" vote
 router.post('/:id/helpful', requireAuth, async (req, res) => {
   const reviewId = id(req.params.id);
   const review = await one("SELECT id, user_id FROM reviews WHERE id = ? AND status = 'visible'", [reviewId]);
@@ -51,7 +51,7 @@ router.post('/:id/helpful', requireAuth, async (req, res) => {
   res.json({ voted: !existing, helpful_count: count });
 });
 
-// POST /api/reviews/:id/report — flag inappropriate content for the admins
+// POST /api/reviews/:id/report - flag inappropriate content for the admins
 router.post('/:id/report', requireAuth, async (req, res) => {
   const reviewId = id(req.params.id);
   const review = await one('SELECT id, user_id FROM reviews WHERE id = ?', [reviewId]);
@@ -67,7 +67,7 @@ router.post('/:id/report', requireAuth, async (req, res) => {
     'INSERT INTO review_reports (review_id, reporter_id, reason, details) VALUES (?, ?, ?, ?)',
     [reviewId, req.user.id, data.reason, data.details]
   );
-  res.status(201).json({ message: 'Thanks — an administrator will look at this review' });
+  res.status(201).json({ message: 'Thanks - an administrator will look at this review' });
 });
 
 module.exports = router;

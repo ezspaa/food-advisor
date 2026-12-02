@@ -1,11 +1,5 @@
-// =====================================================================
-//  End-to-end API tests — one block per functional requirement.
-//  Uses only Node's built-in test runner and fetch (no third-party libs).
-//
-//    1. npm run db:setup     (fresh sample data)
-//    2. npm start            (in another terminal)
-//    3. npm test
-// =====================================================================
+// API tests, one block per functional requirement.
+// Run: npm run db:setup, npm start, then npm test
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -35,7 +29,7 @@ before(async () => {
   otherOwner = await login('marco@foodadvisor.kz');
 });
 
-describe('FR1 — register, log in, log out', () => {
+describe('FR1 - register, log in, log out', () => {
   test('rejects invalid registration data with field errors (422)', async () => {
     const r = await api('POST', '/auth/register', { body: { name: 'A', email: 'nope', password: '123', role: 'admin' } });
     assert.equal(r.status, 422);
@@ -72,7 +66,7 @@ describe('FR1 — register, log in, log out', () => {
   });
 });
 
-describe('FR2 — search and filter', () => {
+describe('FR2 - search and filter', () => {
   test('filters by cuisine, city, rating and price together', async () => {
     const r = await api('GET', '/restaurants?city=Almaty&minRating=3&price=3,4&sort=rating');
     assert.equal(r.status, 200);
@@ -98,7 +92,7 @@ describe('FR2 — search and filter', () => {
     assert.equal((await api('GET', '/meta')).status, 200); // users table still exists
   });
   test('pending restaurants are not listed publicly', async () => {
-    // creates its own pending restaurant, so the result does not depend on what an admin approved in the demo data
+    // uses its own pending restaurant, so it does not depend on the demo data
     const name = `Hidden Pending ${stamp}`;
     const created = await api('POST', '/owner/restaurants', { token: owner, body: {
       name, cuisine_id: 1, description: 'Pending restaurant created by the automated test suite.',
@@ -117,7 +111,7 @@ describe('FR2 — search and filter', () => {
   });
 });
 
-describe('FR8 / FR12 — restaurant management and approval', () => {
+describe('FR8 / FR12 - restaurant management and approval', () => {
   const body = {
     name: `Test Kitchen ${stamp}`, cuisine_id: 1, description: 'A restaurant created by the automated test suite.',
     city: 'Aktobe', address: 'Test street 1', phone: '+7 700 000 00 00', price_level: 2, opens_at: '09:00', closes_at: '22:00',
@@ -148,7 +142,7 @@ describe('FR8 / FR12 — restaurant management and approval', () => {
   });
 });
 
-describe('FR3 / FR9 — dishes', () => {
+describe('FR3 / FR9 - dishes', () => {
   test('owner adds, edits and toggles a dish', async () => {
     const add = await api('POST', `/owner/restaurants/${restaurantId}/dishes`, { token: owner, body: { name: 'Test Plov', category: 'Mains', price: 2500, is_vegetarian: false } });
     assert.equal(add.status, 201);
@@ -170,7 +164,7 @@ describe('FR3 / FR9 — dishes', () => {
   });
 });
 
-describe('FR4 / FR5 / FR10 — reviews', () => {
+describe('FR4 / FR5 / FR10 - reviews', () => {
   test('owners cannot write reviews', async () => {
     assert.equal((await api('POST', `/restaurants/${restaurantId}/reviews`, { token: owner, body: { rating: 5, title: 'My own place', comment: 'Trying to review myself.' } })).status, 403);
   });
@@ -208,7 +202,7 @@ describe('FR4 / FR5 / FR10 — reviews', () => {
   });
 });
 
-describe('FR6 / FR7 — profile and favourites', () => {
+describe('FR6 / FR7 - profile and favourites', () => {
   test('customer updates profile', async () => {
     const r = await api('PUT', '/me', { token: customer, body: { name: 'Test Customer Updated', email: `cust${stamp}@test.kz`, city: 'Almaty', bio: 'Automated tester' } });
     assert.equal(r.status, 200);
@@ -233,7 +227,7 @@ describe('FR6 / FR7 — profile and favourites', () => {
   });
 });
 
-describe('FR11 / FR13 — administration and moderation', () => {
+describe('FR11 / FR13 - administration and moderation', () => {
   test('non-admins cannot open admin endpoints', async () => {
     assert.equal((await api('GET', '/admin/users', { token: customer })).status, 403);
     assert.equal((await api('GET', '/admin/users', { token: owner })).status, 403);
@@ -325,7 +319,7 @@ describe('Site feedback', () => {
 });
 
 after(async () => {
-  // clean up everything the tests created (cascades remove dishes, reviews, favourites…)
+  // clean up everything the tests created (cascades remove dishes, reviews, favourites...)
   if (restaurantId) await api('DELETE', `/admin/restaurants/${restaurantId}`, { token: admin });
   const users = await api('GET', `/admin/users?q=${stamp}`, { token: admin });
   for (const u of users.data.items || []) await api('DELETE', `/admin/users/${u.id}`, { token: admin });

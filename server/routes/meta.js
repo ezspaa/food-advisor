@@ -4,7 +4,7 @@ const { query } = require('../db');
 
 const router = express.Router();
 
-// GET /api/meta — cuisines (with counts), cities and headline numbers
+// GET /api/meta - cuisines (with counts), cities and headline numbers
 router.get('/', async (req, res) => {
   const [cuisines, cities, [stats]] = await Promise.all([
     query(

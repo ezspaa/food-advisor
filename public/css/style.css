@@ -1,9 +1,6 @@
-/* =====================================================================
-   Dämdi (Food Advisor) — design system & page styles
-   Plain CSS: custom properties (tokens), flexbox/grid, light + dark theme
-   ===================================================================== */
+/* Dämdi styles: tokens, light and dark theme, layout and pages */
 
-/* ---------- 1. Tokens ---------- */
+/* 1. Tokens */
 :root {
   --brand: #4d7c0f;
   --brand-strong: #3f6212;
@@ -87,7 +84,7 @@
   color-scheme: dark;
 }
 
-/* ---------- 2. Base ---------- */
+/* 2. Base */
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -129,7 +126,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .icon { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; }
 
-/* ---------- 3. Buttons ---------- */
+/* 3. Buttons */
 .btn {
   --btn-bg: var(--surface);
   --btn-fg: var(--ink);
@@ -178,7 +175,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .btn-icon.btn-sm { width: 34px; }
 .btn-icon.btn-xs { width: 28px; }
 
-/* ---------- 4. Header ---------- */
+/* 4. Header */
 .site-header {
   position: sticky; top: 0; z-index: 50;
   transition: transform 0.4s var(--ease), border-color 0.2s, background-color 0.25s;
@@ -244,7 +241,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .mobile-nav.open { display: block; animation: slideDown 0.2s var(--ease); }
 .mobile-nav a { display: flex; align-items: center; gap: 10px; padding: 12px 8px; font-weight: 600; border-bottom: 1px solid var(--line); }
 
-/* ---------- 5. Avatars, badges, chips, stars ---------- */
+/* 5. Avatars, badges, chips, stars */
 .avatar {
   --size: 36px;
   width: var(--size); height: var(--size); border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
@@ -289,7 +286,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .rating-pill.none { background: var(--surface-3); color: var(--muted); }
 .rating-pill .icon { width: 13px; height: 13px; }
 
-/* ---------- 6. Forms ---------- */
+/* 6. Forms */
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .field > label, .field-label { font-weight: 600; font-size: 13px; color: var(--ink-2); }
 .field .hint { font-size: 12px; color: var(--muted); }
@@ -351,7 +348,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .alert-warn { background: var(--amber-soft); color: var(--amber); }
 .alert-success { background: var(--green-soft); color: var(--green); }
 
-/* ---------- 7. Cards ---------- */
+/* 7. Cards */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
 .card-pad { padding: 24px; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
@@ -424,7 +421,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .d-card.unavailable { opacity: 0.55; }
 .d-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
 
-/* ---------- 8. Hero (home) ---------- */
+/* 8. Hero (home) */
 .hero { position: relative; padding: 70px 0 90px; overflow: hidden; }
 .hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 /* while search suggestions are open, let them float over the chips and the stats card below */
@@ -474,7 +471,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .stat b { font-size: 24px; display: block; line-height: 1.1; font-family: var(--font-display); }
 .stat span { color: var(--muted); font-size: 13px; }
 
-/* ---------- 9. Sections ---------- */
+/* 9. Sections */
 .section { padding-top: 64px; padding-bottom: 8px; }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 26px; flex-wrap: wrap; }
 .section-head h2 { font-family: var(--font-display); font-size: clamp(26px, 3.2vw, 36px); font-weight: 700; letter-spacing: -0.02em; }
@@ -506,7 +503,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .cta-band ul { display: grid; gap: 14px; }
 .cta-band li { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(4px); font-weight: 600; }
 
-/* ---------- 10. Explore page ---------- */
+/* 10. Explore page */
 .page-head { padding: 36px 0 22px; }
 .page-head h1 { font-family: var(--font-display); font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spacing: -0.02em; }
 .page-head p { color: var(--muted); margin-top: 6px; }
@@ -552,7 +549,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .pagination button.active { background: var(--brand); color: #fff; border-color: var(--brand); }
 .pagination button:disabled { opacity: 0.4; cursor: default; }
 
-/* ---------- 11. Restaurant page ---------- */
+/* 11. Restaurant page */
 .r-hero { position: relative; min-height: 420px; overflow: hidden; color: #fff; display: flex; }
 .r-hero img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .r-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.05) 35%, rgba(10, 14, 6, 0.86) 100%); }
@@ -624,7 +621,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .map-card .pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); color: var(--brand); filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); }
 .map-card .pin svg { width: 40px; height: 40px; fill: currentColor; }
 
-/* ---------- 12. Auth pages ---------- */
+/* 12. Auth pages */
 .auth { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - var(--header-h)); }
 .auth-visual { position: relative; overflow: hidden; color: #fff; display: flex; align-items: flex-end; padding: 48px; }
 .auth-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -654,7 +651,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .role-card input:checked + .inner { border-color: var(--brand); background: var(--brand-soft); }
 .role-card input:focus-visible + .inner { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); }
 
-/* ---------- 13. Dashboards (profile / owner / admin) ---------- */
+/* 13. Dashboards (profile / owner / admin) */
 .dash { display: grid; grid-template-columns: 250px 1fr; gap: 28px; padding: 32px 0 60px; align-items: start; }
 .dash-nav { position: sticky; top: calc(var(--header-h) + 16px); }
 .dash-nav .card { padding: 10px; }
@@ -746,7 +743,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .profile-hero .meta span { display: inline-flex; gap: 6px; align-items: center; }
 .profile-hero p.bio { margin-top: 10px; color: var(--ink-2); }
 
-/* ---------- 14. Modal, toast, empty, skeleton ---------- */
+/* 14. Modal, toast, empty, skeleton */
 .modal-backdrop { position: fixed; inset: 0; background: var(--overlay); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; transition: opacity 0.2s; backdrop-filter: blur(3px); }
 .modal-backdrop.open { opacity: 1; }
 .modal { width: 100%; max-width: 560px; max-height: calc(100vh - 40px); overflow: auto; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); transform: translateY(16px) scale(0.98); transition: transform 0.25s var(--ease); }
@@ -781,7 +778,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .img-fallback { width: 100%; height: 100%; display: grid; place-items: center; font-size: 48px; background: linear-gradient(135deg, var(--brand-soft), var(--surface-2)); }
 
-/* ---------- 15. Footer ---------- */
+/* 15. Footer */
 .site-footer { margin-top: 80px; border-top: 1px solid var(--line); background: var(--surface); }
 .site-footer .container { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; padding: 48px 24px 32px; }
 .site-footer p { color: var(--muted); font-size: 14px; margin-top: 12px; max-width: 320px; }
@@ -790,7 +787,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .site-footer li a:hover { color: var(--brand); }
 .site-footer .bottom { border-top: 1px solid var(--line); padding: 18px 24px; display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; max-width: var(--container); margin: 0 auto; flex-wrap: wrap; }
 
-/* ---------- 16. Animations ---------- */
+/* 16. Animations */
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
@@ -802,7 +799,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* ---------- 18. Motion: page transitions, scroll reveal, image fade ---------- */
+/* 18. Motion: page transitions, scroll reveal, image fade */
 /* opacity only: a transform on <body> would break position:fixed (modals) in Safari */
 body { animation: pageIn 0.45s var(--ease-soft); }
 body.is-leaving { opacity: 0; transition: opacity 0.18s var(--ease-soft); }
@@ -839,7 +836,7 @@ img.fade.loaded { opacity: 1; transition: opacity 0.6s var(--ease-soft), transfo
 .modal { transition: transform 0.4s var(--ease), opacity 0.3s; }
 .toast { animation: toastIn 0.5s var(--ease); }
 
-/* ---------- 19. Dish details (nutrition) ---------- */
+/* 19. Dish details (nutrition) */
 .dish-view .dv-media { position: relative; height: 230px; margin: -24px -24px 20px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; font-size: 72px; }
 .dish-view .dv-media img { width: 100%; height: 100%; object-fit: cover; animation: kenburns 10s var(--ease-soft) both; }
 .dish-view .dv-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
@@ -870,7 +867,7 @@ img.fade.loaded { opacity: 1; transition: opacity 0.6s var(--ease-soft), transfo
 .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px 14px; }
 .form-section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 8px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
 
-/* ---------- 20. Feedback button ---------- */
+/* 20. Feedback button */
 .feedback-fab {
   position: fixed; left: 20px; bottom: 20px; z-index: 90; display: inline-flex; align-items: center; gap: 8px;
   height: 46px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
@@ -898,12 +895,12 @@ img.fade.loaded { opacity: 1; transition: opacity 0.6s var(--ease-soft), transfo
   .dish-view .dv-media { margin: -18px -18px 16px; height: 190px; }
 }
 
-/* ---------- 21. Theme switch: circular reveal (View Transitions API) ---------- */
+/* 21. Theme switch: circular reveal (View Transitions API) */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { animation: themeReveal 0.7s var(--ease) both; }
 @keyframes themeReveal { from { clip-path: circle(0 at var(--vt-x) var(--vt-y)); } to { clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y)); } }
 
-/* ---------- 22. Quick search palette (Ctrl/⌘ K) ---------- */
+/* 22. Quick search palette (Ctrl/⌘ K) */
 .kbd-btn { gap: 8px; color: var(--muted); border: 1px solid var(--line); padding: 0 8px 0 14px; }
 .kbd-btn:hover { color: var(--ink); }
 kbd { font-family: inherit; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
@@ -923,7 +920,7 @@ kbd { font-family: inherit; font-size: 11px; font-weight: 700; padding: 2px 6px;
 .palette-foot { display: flex; gap: 18px; padding: 10px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .palette-foot kbd { margin-right: 3px; }
 
-/* ---------- 23. Compare tray & page ---------- */
+/* 23. Compare tray & page */
 .compare-tray { position: fixed; left: 50%; bottom: 20px; z-index: 95; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 12px;
   background: var(--ink); color: var(--bg); border-radius: 20px; box-shadow: var(--shadow-lg); transform: translate(-50%, 140%); transition: transform 0.5s var(--ease); }
 .compare-tray.show { transform: translate(-50%, 0); }
@@ -953,7 +950,7 @@ kbd { font-family: inherit; font-size: 11px; font-weight: 700; padding: 2px 6px;
 .winner { display: flex; gap: 14px; align-items: center; padding: 18px 22px; border-radius: var(--radius); background: linear-gradient(135deg, var(--brand-soft), var(--surface)); border: 1px solid var(--line); margin-bottom: 18px; }
 .winner .trophy { font-size: 34px; }
 
-/* ---------- 24. Home: rotating word, roulette, "for you" ---------- */
+/* 24. Home: rotating word, roulette, "for you" */
 .rotator { display: inline-grid; vertical-align: bottom; }
 .rotator > span { grid-area: 1 / 1; color: var(--accent-soft); opacity: 0; transform: translateY(40%); transition: opacity 0.5s var(--ease), transform 0.6s var(--ease); white-space: nowrap; }
 .rotator > span.on { opacity: 1; transform: none; }
@@ -1001,7 +998,7 @@ canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 400;
   .cmp-table tbody th { width: 120px; white-space: normal; }
 }
 
-/* ---------- 17. Responsive ---------- */
+/* 17. Responsive */
 @media (max-width: 1080px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .r-layout { grid-template-columns: minmax(0, 1fr); }

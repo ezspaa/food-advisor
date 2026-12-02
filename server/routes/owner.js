@@ -1,7 +1,4 @@
-// FR8 — owners create/update/delete their own restaurants,
-// FR9 — manage dishes, FR10 — view reviews and average rating (+ reply).
-// Every query includes `owner_id = req.user.id`, so an owner can never touch
-// another owner's restaurant even by editing the URL (server-side RBAC).
+// Owner routes (FR8-FR10). Every query checks owner_id, so owners only see their own data.
 const express = require('express');
 const { query, one } = require('../db');
 const { validate, id } = require('../utils/validate');
@@ -34,7 +31,7 @@ async function checkCuisine(cuisineId) {
   }
 }
 
-// GET /api/owner/overview — dashboard numbers
+// GET /api/owner/overview - dashboard numbers
 router.get('/overview', async (req, res) => {
   const ownerId = req.user.id;
   const [totals, distribution, recent, monthly] = await Promise.all([
@@ -74,7 +71,7 @@ router.get('/overview', async (req, res) => {
   res.json({ totals, ratings, recent, monthly });
 });
 
-// ---------- Restaurants (FR8) ----------
+// Restaurants (FR8)
 
 router.get('/restaurants', async (req, res) => {
   const items = await query(
@@ -122,7 +119,7 @@ router.delete('/restaurants/:id', async (req, res) => {
   res.json({ message: `"${r.name}" has been deleted` });
 });
 
-// ---------- Dishes (FR9) ----------
+// Dishes (FR9)
 
 router.get('/restaurants/:id/dishes', async (req, res) => {
   const r = await ownRestaurant(id(req.params.id), req.user.id);
@@ -161,7 +158,7 @@ router.put('/dishes/:id', async (req, res) => {
   res.json({ message: 'Dish updated' });
 });
 
-// PATCH /api/owner/dishes/:id/availability — quick on/off toggle from the menu table
+// PATCH /api/owner/dishes/:id/availability - quick on/off toggle from the menu table
 router.patch('/dishes/:id/availability', async (req, res) => {
   const dish = await ownDish(id(req.params.id), req.user.id);
   const { is_available } = validate(req.body, { is_available: { type: 'bool' } });
@@ -175,7 +172,7 @@ router.delete('/dishes/:id', async (req, res) => {
   res.json({ message: `"${dish.name}" removed from the menu` });
 });
 
-// ---------- Reviews (FR10) ----------
+// Reviews (FR10)
 
 router.get('/reviews', async (req, res) => {
   const params = [req.user.id];
@@ -195,7 +192,7 @@ router.get('/reviews', async (req, res) => {
   res.json({ items });
 });
 
-// PUT /api/owner/reviews/:id/reply — public reply from the restaurant
+// PUT /api/owner/reviews/:id/reply - public reply from the restaurant
 router.put('/reviews/:id/reply', async (req, res) => {
   const reviewId = id(req.params.id);
   const review = await one(

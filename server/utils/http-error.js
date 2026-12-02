@@ -1,5 +1,4 @@
-// An Error that carries an HTTP status code; the central error handler in
-// server.js turns it into a JSON response.
+// Error with an HTTP status code (turned into JSON in server.js)
 class HttpError extends Error {
   constructor(status, message, details) {
     super(message);

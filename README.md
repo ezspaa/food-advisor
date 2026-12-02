@@ -1,228 +1,103 @@
-# 🍲 Dämdi — Food Advisor
+# Dämdi - Food Advisor
 
-**F28JC Web Programming · CW1.2 · CE 202 Group 4**
-Bazarbayeva Madina · Nurmanova Zamira · Sungatov Ilyas · Yernazarov Miras
+F28JC Web Programming, CW1.2, CE-202 Group 4
 
-**Dämdi** (Kazakh *дәмді*, “tasty”) is our Food Advisor web application for discovering restaurants and dishes in Kazakhstan (Aktobe, Almaty, Astana).
-Customers search and filter restaurants, read menus and write reviews. Restaurant owners manage their own restaurants, menus and replies. Administrators moderate users, restaurants and reviews.
+Bazarbayeva Madina, Nurmanova Zamira, Sungatov Ilyas, Yernazarov Miras
 
----
+Dämdi is our Food Advisor web application. People can find restaurants and dishes in Aktobe, Almaty and Astana, filter them and read reviews. "Dämdi" means "tasty" in Kazakh.
 
-## 1. Quick start
+There are three roles:
 
-Install once: **Node.js 22.9+** (LTS 22 or 24, from nodejs.org) and **MySQL 8+**, and make sure MySQL is running.
+- **Customer** - searches restaurants, writes reviews, saves favourites.
+- **Restaurant owner** - manages their own restaurants, menus and replies to reviews.
+- **Admin** - approves restaurants, manages users and removes bad reviews.
 
-### Easiest: double-click
+## How to run
 
-| macOS | Windows |
-|---|---|
-| double-click **`start.command`** | double-click **`start.bat`** |
+You need **Node.js 22.9 or newer** and **MySQL 8**. MySQL must be running.
 
-On the first run it asks for your MySQL password, saves it to `.env`, installs the dependencies, creates the database with sample data and opens the browser. After that it starts straight away.
-(macOS may block the file the first time: right-click → **Open** → **Open**.)
-
-### Or from a terminal
+The easiest way:
 
 ```bash
-npm run go          # same as the double-click launcher
+npm run go
 ```
 
-Manual steps, if you prefer:
+On the first run it asks for your MySQL password, saves it to `.env`, installs the packages, creates the database and opens the browser. On macOS you can also double-click `start.command`, on Windows `start.bat`.
+
+Step by step:
 
 ```bash
 npm install
-cp .env.example .env    # Windows: copy .env.example .env, then set DB_PASSWORD
-npm start               # creates the database automatically on the first run
+cp .env.example .env     # then put your MySQL password in DB_PASSWORD
+npm start                # creates the database on the first run
 ```
 
-`npm run db:setup` resets the database to the original sample data at any time (useful before recording the demo).
+Open http://localhost:3000
 
-**Database file:** `database/food_advisor_dump.sql` is a full MySQL dump (all 10 tables with the sample data). To load it without Node.js:
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `npm run db:setup` | Resets the database to the sample data |
+| `npm test` | Runs the 42 API tests (the server must be running) |
+
+**Database file:** `database/food_advisor_dump.sql` is a full MySQL dump with all tables and sample data. You can also load it by hand:
 
 ```bash
 mysql -u root -p < database/food_advisor_dump.sql
 ```
 
-### Share a public link with testers
+## Demo accounts
 
-Double-click **`share.command`** (macOS) or **`share.bat`** (Windows), or run `npm run share`.
-This prints a temporary `https://….trycloudflare.com` link (a free Cloudflare quick tunnel, no account needed).
-Anyone can open the link on a phone or laptop while the window stays open. The site and database still run on your computer, as the coursework requires.
-Testers leave their opinion with the **💬 Feedback** button, and you read it in **Admin panel → Feedback**.
-The one-click demo-login buttons are hidden on the public link.
-
-### Put it online permanently (optional, for user testing)
-
-The coursework itself is marked on the **local** version. To give testers a link that keeps working when your laptop is off, deploy to a host that runs Node.js **and** MySQL, for example [Railway](https://railway.com):
-
-1. Railway → **New project → Deploy from GitHub repo** → choose `food-advisor`.
-2. In the same project: **+ New → Database → MySQL**.
-3. Open the app service → **Variables** and add:
-   `MYSQL_URL = ${{MySQL.MYSQL_URL}}`, `TRUST_PROXY = 1`, `DEMO_PASSWORD = <your own strong password>`.
-4. **Settings → Networking → Generate domain**. On the first start the app creates the tables and sample data by itself.
-
-`config.js` also accepts `DATABASE_URL`, `DB_SSL=true` (managed MySQL with TLS) and the classic `DB_HOST/DB_USER/...` variables.
-
-### Demo accounts (password for all: `Password123`)
+The password for all accounts is `Password123`. The login page also has one-click buttons for them.
 
 | Role | Email |
 |---|---|
 | Customer | `customer@foodadvisor.kz` |
 | Restaurant owner | `owner@foodadvisor.kz` |
-| Administrator | `admin@foodadvisor.kz` |
+| Admin | `admin@foodadvisor.kz` |
 
-The login page also has one-click demo buttons for each role.
+## Technologies
 
-### Automated tests
+HTML, CSS, JavaScript with jQuery, JSON, Node.js with Express, MySQL and Web Storage (localStorage and sessionStorage). Tests use Node's built-in test runner.
 
-With the server running, `npm test` runs 42 end-to-end API tests (Node's built-in `node:test`). They cover every functional requirement and the security rules. The tests delete everything they create when they finish.
-
----
-
-## 2. Tools and techniques (course technologies only)
-
-| Layer | Technology | Where |
-|---|---|---|
-| Structure | HTML5 (semantic, accessible) | `public/*.html` |
-| Design | CSS3: custom properties, grid/flexbox, light/dark theme, responsive, animations, system fonts (no web fonts) | `public/css/style.css` |
-| Interactivity | JavaScript + **jQuery 3.7.1** (DOM, events, AJAX, animation) | `public/js/*.js` |
-| Data transfer | **JSON** REST API | `/api/*` |
-| Backend | **Node.js** + Express | `server.js`, `server/` |
-| Database | **MySQL** (10 tables, foreign keys, indexes) | `database/schema.sql` |
-| Local persistence | **Web Storage**: `localStorage` + `sessionStorage` | `public/js/core.js` |
-| Testing | `node:test` (built into Node) | `tests/api.test.js` |
-
-No React and no other third-party front-end or back-end libraries are used. Password hashing uses Node's built-in `crypto.scrypt`, and validation, rate limiting, security headers and charts are all written by hand.
-
----
-
-## 3. Architecture
+## Project structure
 
 ```
-┌──────────────────────── Browser ────────────────────────┐
-│ HTML pages + CSS                                         │
-│ jQuery page scripts (home, explore, restaurant, …)       │
-│ core.js → FA.api()  ── AJAX, JSON ──┐                    │
-│ Web Storage: token, theme, favourites (guest),           │
-│   recently viewed, recent searches, review draft         │
-└─────────────────────────────────────┼────────────────────┘
-                                      ▼  HTTP  /api/*
-┌──────────────────── Node.js / Express ──────────────────┐
-│ securityHeaders → express.json → loadUser (token)        │
-│ routes: auth · meta · restaurants · dishes · reviews ·   │
-│         me · owner (requireRole owner) ·                 │
-│         admin (requireRole admin)                        │
-│ utils: validate · password (scrypt) · sql fragments      │
-│ central error handler → JSON errors                      │
-└─────────────────────────────────────┼────────────────────┘
-                                      ▼  mysql2 pool, ? placeholders
-┌────────────────────────── MySQL ────────────────────────┐
-│ users · sessions · cuisines · restaurants · dishes ·     │
-│ reviews · review_votes · review_reports · favorites      │
-└──────────────────────────────────────────────────────────┘
+server.js            Express server: static pages and the /api routes
+config.js            settings from .env
+server/routes/       REST API, one file per area (auth, restaurants, owner, admin...)
+server/middleware/   login check, role check, security headers, rate limit
+server/utils/        validation, password hashing, shared SQL
+database/            schema.sql, sample data (setup.js) and the MySQL dump
+public/              HTML pages, style.css, jQuery scripts in public/js/
+tests/               API tests
+scripts/start.js     one-click launcher used by npm run go
 ```
 
-### Code structure
+## Functional requirements
 
-```
-server.js                 Express app, static files, error handler
-config.js                 settings from .env
-database/schema.sql       tables, foreign keys, indexes, CHECK constraints
-database/setup.js         creates DB + realistic sample data (also run automatically on first start)
-database/nutrition.js     nutrition facts for the sample dishes
-scripts/start.js          one-click launcher used by start.command / start.bat
-scripts/share.js          public test link (Cloudflare quick tunnel), used by share.command / share.bat
-server/db.js              MySQL connection pool
-server/middleware/        auth.js (tokens + RBAC), security.js (headers, rate limit)
-server/routes/            one file per area of the REST API
-server/utils/             validation, hashing, shared SQL, errors
-public/                   front-end (HTML pages, CSS, jQuery scripts)
-tests/api.test.js         end-to-end tests
-```
+| FR | Requirement | Page | API |
+|---|---|---|---|
+| FR1 | Register, log in, log out | register, login | `POST /api/auth/register`, `/login`, `/logout` |
+| FR2 | Search and filter by cuisine, city, rating, price | home, restaurants | `GET /api/restaurants`, `/api/dishes` |
+| FR3 | View restaurant details and dishes | restaurant | `GET /api/restaurants/:id` |
+| FR4 | Write a rating and review | restaurant | `POST /api/restaurants/:id/reviews` |
+| FR5 | Edit and delete own reviews | restaurant, profile | `PUT`, `DELETE /api/reviews/:id` |
+| FR6 | View and update own profile | profile | `GET`, `PUT /api/me` |
+| FR7 | Favourites and recent searches (Web Storage) | all pages | `/api/me/favorites` + localStorage |
+| FR8 | Owner creates, edits, deletes own restaurant | owner | `/api/owner/restaurants` |
+| FR9 | Owner adds, edits, deletes dishes | owner | `/api/owner/restaurants/:id/dishes`, `/api/owner/dishes/:id` |
+| FR10 | Owner sees reviews and average rating | owner | `/api/owner/overview`, `/api/owner/reviews` |
+| FR11 | Admin views, blocks, deletes users | admin | `/api/admin/users` |
+| FR12 | Admin views, edits, approves, removes restaurants | admin | `/api/admin/restaurants` |
+| FR13 | Admin hides or deletes bad reviews | admin | `/api/admin/reviews`, `/api/admin/reports` |
 
----
+## Team contribution
 
-## 4. Functional requirements → implementation
-
-| FR | Requirement | Pages | API | DB operation |
-|---|---|---|---|---|
-| FR1 | Register, log in, log out | register, login | `POST /auth/register` `/login` `/logout` | INSERT users / sessions, DELETE sessions |
-| FR2 | Search & filter by cuisine, location, rating, price | home, restaurants | `GET /restaurants?…` `/dishes?…` `/restaurants/suggest` | SELECT with JOIN, filters, sort, pagination |
-| FR3 | View restaurant details and dishes | restaurant | `GET /restaurants/:id` | SELECT |
-| FR4 | Submit rating & review | restaurant | `POST /restaurants/:id/reviews` | INSERT reviews |
-| FR5 | Edit / delete own reviews | restaurant, profile | `PUT/DELETE /reviews/:id` | UPDATE / DELETE reviews |
-| FR6 | View & update own profile | profile | `GET/PUT /me`, `PUT /me/password`, `DELETE /me` | SELECT / UPDATE / DELETE users |
-| FR7 | Favourites & recent searches (Web Storage) | all | `PUT/DELETE /me/favorites/:id`, `POST /me/favorites/sync` | INSERT / DELETE favorites + localStorage |
-| FR8 | Owner creates/updates/deletes own restaurant | owner | `POST/PUT/DELETE /owner/restaurants` | INSERT / UPDATE / DELETE restaurants |
-| FR9 | Owner adds/edits/deletes dishes | owner | `/owner/restaurants/:id/dishes`, `/owner/dishes/:id` | INSERT / UPDATE / DELETE dishes |
-| FR10 | Owner views reviews & average rating | owner | `GET /owner/overview`, `/owner/reviews`, `PUT /owner/reviews/:id/reply` | SELECT (AVG, COUNT, GROUP BY), UPDATE |
-| FR11 | Admin views, blocks, deletes users | admin | `GET/PUT/DELETE /admin/users` | SELECT / UPDATE / DELETE users |
-| FR12 | Admin views, edits, removes restaurants | admin | `/admin/restaurants`, `PATCH …/status` | SELECT / UPDATE / DELETE restaurants |
-| FR13 | Admin deletes inappropriate reviews | admin | `/admin/reviews`, `/admin/reports` | UPDATE (hide) / DELETE reviews |
-
-### Extra features (beyond the proposal)
-
-- **“What should I eat today?” roulette** on the home page: choose city, budget, mood and course, then a slot-machine reel spins through matching dishes and lands on one (preferences remembered in localStorage)
-- **Compare up to 3 restaurants** side by side (rating breakdown, prices, menu size, vegetarian, kid-friendly and halal dishes, calories, opening hours) with the best value in each row highlighted; the selection lives in localStorage and a floating tray follows you across pages
-- **“Picked for you”** recommendations based on the cuisines of your favourites and recently viewed restaurants
-- **Quick search palette** (Ctrl/⌘ + K) for restaurants, dishes, cuisines and pages, with keyboard navigation
-- Delightful details: 3D tilt + spotlight on cards, circular theme switch (View Transitions API), rotating headline, confetti after publishing a review
-- **Nutrition facts for every dish**: portion weight, calories, kcal per 100 g, % of a 2000 kcal day, protein, fat and carbs (with bars), allergens, and who the dish suits (kids, sharing, high protein, light, halal, vegan, gluten-free). Shown in a dish details window, filterable (max calories, recommended for, *without* chosen allergens), and editable by owners
-- **Site feedback** button on every page (rating, topic, message), with an admin inbox
-- **Public test link** (`npm run share`) for user testing on real phones
-- Smooth **motion design**: scroll-reveal, page transitions, image fade-in, slow photo zoom, header that hides while scrolling, animated counters and bars; respects *reduce motion*
-
-- Restaurant **approval workflow**: pending → approved / rejected, and **featured** restaurants
-- **Live search suggestions** (restaurants, cuisines, dishes) with keyboard navigation
-- **Dish search** across every menu: vegetarian, spicy, course and maximum-price filters
-- **"Open now"** filter, worked out from opening hours (including hours past midnight)
-- **Helpful votes** on reviews, plus **reporting** reviews, which feeds the admin moderation queue
-- **Owner public replies** to reviews
-- Dashboards with **charts**: reviews per month, rating breakdown, users by role (pure CSS)
-- Rating **distribution bars** that also act as a filter
-- **Guest favourites** kept in localStorage and **synced into the account** on login
-- Review **draft autosave** (sessionStorage), **dark mode** (localStorage), grid/list view preference
-- Filter state kept in the **URL**, so search results can be bookmarked and shared
-- Responsive mobile layout, a filter drawer, skeleton loaders, toasts, an accessible modal and focus states
-
----
-
-## 5. Non-functional requirements
-
-| NFR | How it is met |
-|---|---|
-| Security | Salted `scrypt` password hashes with constant-time comparison; random session tokens (only their SHA-256 hash is stored); **parameterised SQL** everywhere; **server-side role checks** (`requireRole`) and ownership checks (`owner_id = ?`); blocked users are logged out immediately; login rate limiting; CSP and other security headers; output escaping against XSS; no open redirects |
-| Usability | Clear navigation, inline form errors, toasts, empty states, demo login buttons, responsive design, keyboard and screen-reader support |
-| Performance | Indexed filter columns, paginated JSON responses, a connection pool, debounced search |
-| Data integrity | The same validation runs on client and server; foreign keys with CASCADE / SET NULL; UNIQUE and CHECK constraints (one review per user per restaurant, rating 1–5, price ≥ 0) |
-| Maintainability | Routes, middleware, utilities, SQL and UI are kept in separate files; shared helpers (`core.js`, `forms.js`, `rules.js`, `sql.js`) |
-| Portability | Runs with `npm install && npm run db:setup && npm start` on any OS; configured through `.env` |
-
----
-
-## 6. Suggested 6-minute demo script
-
-Full narration for each speaker: [`docs/demo-video-script.md`](docs/demo-video-script.md).
-Live presentation plan (2 December): [`docs/live-presentation.md`](docs/live-presentation.md) · Q&A preparation: [`docs/qa-cheatsheet.md`](docs/qa-cheatsheet.md).
-
-| Time | Who | What to show |
-|---|---|---|
-| 0:00–0:30 | Madina | Group introduction, aim of Dämdi (Food Advisor), the three roles |
-| 0:30–1:15 | Miras | Architecture diagram (section 3): browser ↔ JSON API ↔ MySQL, RBAC, security |
-| 1:15–2:30 | Zamira | **Guest/customer:** spin the “What should I eat?” roulette → home search with suggestions → explore filters (city, cuisine, rating, price, open now) → dish search → restaurant page → log in as customer → write a review, edit it, vote helpful, save a favourite, show the profile and Web Storage history |
-| 2:30–3:45 | Miras | **Owner:** dashboard charts → add a restaurant (pending) → edit the menu, mark a dish as sold out → reply to a review. Show that another owner's restaurant cannot be edited (403/404) |
-| 3:45–5:00 | Ilyas | **Admin:** approve the new restaurant → reports queue: hide the spam review → block the spammer → users / cuisines. Then show the MySQL tables and `npm test` (42 passing) |
-| 5:00–6:00 | Madina | Code structure overview (section 3) and the Team Member Contribution Table |
-
----
-
-## 7. Team member contribution (planned in CW1.1)
-
-| Member | Role | Main areas in this code base |
-|---|---|---|
-| Bazarbayeva Madina | Reporter | Integration, README/documentation, demo video, Canvas submission |
-| Nurmanova Zamira | Front-end developer | `public/*.html`, `public/css/style.css`, `explore.js`, `restaurant.js`, responsive layout |
-| Yernazarov Miras | Back-end developer | `server.js`, `server/routes/*`, `server/middleware/*` (auth, RBAC, security), validation |
-| Sungatov Ilyas | Database & QA | `database/schema.sql`, `database/setup.js`, SQL queries, `tests/api.test.js` |
-
-> Update this table so it matches who actually did what. Git commit history is good evidence.
+| Member | Role | Contribution | Main files |
+|---|---|---|---|
+| Bazarbayeva Madina | Reporter | Planning and coordination, README, slides and demo video, Canvas submission | `README.md` |
+| Nurmanova Zamira | Front-end | Front-end lead: reviewed and tested all pages, jQuery interactivity and responsive layout | `public/*.html`, `public/css/`, `public/js/` (core, home, explore, restaurant, compare, profile, auth, forms, theme) |
+| Yernazarov Miras | Back-end | Back-end lead: reviewed and tested the server (routes, login, role checks, validation, security) | `server.js`, `config.js`, `server/routes/`, `server/middleware/`, `server/utils/` (validate, password, http-error), `public/js/owner.js`, `scripts/start.js` |
+| Sungatov Ilyas | Database and QA | Database and QA lead: MySQL schema and sample data, ran the automated tests, bug checks | `database/`, `server/db.js`, `server/utils/` (sql, rules), `public/js/admin.js`, `tests/` |

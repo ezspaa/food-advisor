@@ -1,11 +1,4 @@
-// =====================================================================
-//  One-click launcher used by start.command (macOS) and start.bat (Windows).
-//  1. checks the Node.js version
-//  2. creates .env on first run (asks for the MySQL password)
-//  3. runs `npm install` if dependencies are missing
-//  4. starts the server and opens the browser when it is ready
-//  Only Node built-ins are used.
-// =====================================================================
+// One-click launcher used by start.command (macOS) and start.bat (Windows)
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
@@ -16,7 +9,7 @@ process.chdir(root);
 const isWin = process.platform === 'win32';
 
 function fail(message) {
-  console.error('\n❌ ' + message + '\n');
+  console.error('\nError: ' + message + '\n');
   process.exit(1);
 }
 
@@ -40,7 +33,7 @@ function askAll(questions) {
 }
 
 async function main() {
-  console.log('\n🍽️  Dämdi (Food Advisor) — starting…\n');
+  console.log('\nStarting Dämdi...\n');
 
   // 2. .env with the MySQL password
   if (!fs.existsSync('.env')) {
@@ -51,12 +44,12 @@ async function main() {
       .replace(/^DB_USER=.*$/m, `DB_USER=${user}`)
       .replace(/^DB_PASSWORD=.*$/m, `DB_PASSWORD=${password}`);
     fs.writeFileSync('.env', env);
-    console.log('  ✅ Saved to .env (you can edit it later)\n');
+    console.log('Saved to .env\n');
   }
 
   // 3. dependencies
   if (!fs.existsSync(path.join('node_modules', 'express')) || !fs.existsSync(path.join('node_modules', 'mysql2'))) {
-    console.log('Installing dependencies (first run only)…');
+    console.log('Installing dependencies (first run only)...');
     const r = spawnSync(isWin ? 'npm.cmd' : 'npm', ['install', '--no-audit', '--no-fund'], { stdio: 'inherit', shell: isWin });
     if (r.status !== 0) fail('npm install failed. Check your internet connection and try again.');
   }
@@ -71,15 +64,15 @@ async function main() {
     opened = true;
     if (isWin) spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' });
     else spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { detached: true, stdio: 'ignore' });
-    console.log(`\n👉 Opened ${url} — keep this window open. Press Ctrl+C to stop the server.\n`);
+    console.log(`\nOpened ${url}. Keep this window open, press Ctrl+C to stop.\n`);
   };
   server.stdout.on('data', (chunk) => {
     process.stdout.write(chunk);
-    if (/✅/.test(chunk.toString())) openBrowser();
+    if (/Connected to MySQL/.test(chunk.toString())) openBrowser();
   });
   server.stderr.on('data', (chunk) => {
     process.stderr.write(chunk);
-    if (/EADDRINUSE/.test(chunk.toString())) console.error(`\n❌ Port ${port} is busy. Is Dämdi already running? Or change PORT in .env.\n`);
+    if (/EADDRINUSE/.test(chunk.toString())) console.error(`\nPort ${port} is busy. Is the app already running? Or change PORT in .env.\n`);
   });
   server.on('exit', (code) => process.exit(code || 0));
   process.on('SIGINT', () => server.kill('SIGINT'));

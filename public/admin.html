@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin panel — Dämdi</title>
+  <title>Admin panel - Dämdi</title>
   <meta name="description" content="Administer users, restaurants and reviews on Dämdi.">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -33,7 +33,7 @@
           <div class="dash-title"><div><h2>Users</h2><p>Change roles, block abusive accounts or delete them.</p></div></div>
           <div class="card">
             <div class="table-tools">
-              <div class="input-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" type="search" id="userSearch" placeholder="Search by name or email…" aria-label="Search users"></div>
+              <div class="input-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" type="search" id="userSearch" placeholder="Search by name or email..." aria-label="Search users"></div>
               <select class="select" id="userRole" aria-label="Role"><option value="">All roles</option><option value="customer">Customers</option><option value="owner">Owners</option><option value="admin">Admins</option></select>
               <select class="select" id="userStatus" aria-label="Status"><option value="">Any status</option><option value="active">Active</option><option value="blocked">Blocked</option></select>
             </div>
@@ -46,7 +46,7 @@
           <div class="dash-title"><div><h2>Restaurants</h2><p>Approve new listings, feature the best ones and correct information.</p></div></div>
           <div class="card">
             <div class="table-tools">
-              <div class="input-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" type="search" id="restSearch" placeholder="Search name, city or owner…" aria-label="Search restaurants"></div>
+              <div class="input-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" type="search" id="restSearch" placeholder="Search name, city or owner..." aria-label="Search restaurants"></div>
               <div class="segmented" id="restStatus" role="tablist" aria-label="Status">
                 <button type="button" data-status="" class="active">All</button><button type="button" data-status="pending">Pending</button><button type="button" data-status="approved">Approved</button><button type="button" data-status="rejected">Rejected</button>
               </div>
@@ -59,7 +59,7 @@
           <div class="dash-title"><div><h2>Reviews</h2><p>Hide inappropriate reviews or delete them permanently.</p></div></div>
           <div class="card">
             <div class="table-tools">
-              <div class="input-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" type="search" id="revSearch" placeholder="Search text, author or restaurant…" aria-label="Search reviews"></div>
+              <div class="input-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" type="search" id="revSearch" placeholder="Search text, author or restaurant..." aria-label="Search reviews"></div>
               <select class="select" id="revStatus" aria-label="Visibility"><option value="">Visible &amp; hidden</option><option value="visible">Visible</option><option value="hidden">Hidden</option></select>
               <select class="select" id="revRating" aria-label="Rating"><option value="">Any rating</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5">5 ★</option></select>
               <label class="switch"><input type="checkbox" id="revReported"><span class="track"></span>Reported only</label>

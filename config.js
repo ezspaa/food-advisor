@@ -1,10 +1,4 @@
-// Central configuration. Values come from environment variables (loaded from
-// .env by Node's built-in --env-file-if-exists flag), with local defaults.
-//
-// Cloud hosting: a single connection URL is also accepted, e.g.
-//   DATABASE_URL=mysql://user:password@host:3306/food_advisor
-// (Railway provides it as MYSQL_URL). Set DB_SSL=true for managed MySQL
-// services that require TLS.
+// Settings from .env. DATABASE_URL / MYSQL_URL also work (cloud hosting).
 function fromUrl(url) {
   try {
     const u = new URL(url);
@@ -36,6 +30,6 @@ module.exports = {
   sessionDays: Number(env.SESSION_DAYS) || 7,
   // number of proxies in front of the app (1 on Railway/Render), or "loopback" locally
   trustProxy: env.TRUST_PROXY ? (Number.isNaN(Number(env.TRUST_PROXY)) ? env.TRUST_PROXY : Number(env.TRUST_PROXY)) : 'loopback',
-  // password of the sample accounts — CHANGE it on a public server
+  // password of the sample accounts - CHANGE it on a public server
   demoPassword: env.DEMO_PASSWORD || 'Password123',
 };

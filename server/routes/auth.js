@@ -1,4 +1,4 @@
-// FR1 — Register, log in and log out.
+// FR1 - Register, log in and log out.
 const express = require('express');
 const { query, one } = require('../db');
 const config = require('../../config');
@@ -27,7 +27,7 @@ const publicUser = (u) => ({
   bio: u.bio, avatar_url: u.avatar_url, created_at: u.created_at,
 });
 
-// POST /api/auth/register  — customers and restaurant owners can sign up
+// POST /api/auth/register  - customers and restaurant owners can sign up
 router.post('/register', authLimiter, async (req, res) => {
   const data = validate(req.body, {
     name: { type: 'string', required: true, min: 2, max: 80, label: 'Full name' },
@@ -67,13 +67,13 @@ router.post('/login', authLimiter, async (req, res) => {
   res.json({ token, user: publicUser(user) });
 });
 
-// POST /api/auth/logout — deletes the current session from the database
+// POST /api/auth/logout - deletes the current session from the database
 router.post('/logout', requireAuth, async (req, res) => {
   await query('DELETE FROM sessions WHERE id = ?', [req.user.session_id]);
   res.json({ message: 'Logged out' });
 });
 
-// GET /api/auth/me — who am I? (used on every page load)
+// GET /api/auth/me - who am I? (used on every page load)
 router.get('/me', requireAuth, (req, res) => {
   res.json({ user: publicUser(req.user) });
 });

@@ -1,5 +1,4 @@
-/* Restaurant page — FR3 details & dishes, FR4/FR5 reviews, helpful votes,
-   reporting, favourites and "recently viewed" (localStorage). */
+// Restaurant page (FR3-FR5)
 $(async function () {
   'use strict';
 
@@ -18,7 +17,7 @@ $(async function () {
     return showMissing(err.status === 404 ? null : err.message);
   }
   const r = data.restaurant;
-  document.title = `${r.name} — ${r.cuisine} in ${r.city} | Dämdi`;
+  document.title = `${r.name} - ${r.cuisine} in ${r.city} | Dämdi`;
   if (r.status === 'approved') FA.recent.addView(r);
 
   renderHero();
@@ -29,7 +28,7 @@ $(async function () {
   loadSimilar();
   openTab((window.location.hash || '#overview').slice(1));
 
-  /* ---------------- rendering ---------------- */
+  // rendering
   function showMissing(message) {
     $('#main').html(`<div class="container">${FA.empty('🍽️', message ? 'Could not load this restaurant' : 'Restaurant not found',
       message ? FA.esc(message) : 'It may have been removed or is waiting for approval.', '<a href="/restaurants" class="btn btn-primary">Browse restaurants</a>')}</div>`);
@@ -37,7 +36,7 @@ $(async function () {
 
   function hoursText() {
     if (!r.opens_at || !r.closes_at) return 'Opening hours not provided';
-    return `${r.opens_at} – ${r.closes_at}`;
+    return `${r.opens_at} - ${r.closes_at}`;
   }
 
   function reviewButton() {
@@ -124,7 +123,7 @@ $(async function () {
         <span>${n} ★</span><span class="bar"><span style="width:0" data-w="${pct}"></span></span><span class="n">${c}</span></button>`;
     }).join('');
     return `<div class="rating-summary">
-      <div class="rating-big"><b>${total ? Number(r.avg_rating).toFixed(1) : '—'}</b>${FA.stars(r.avg_rating)}<small>${total} review${total === 1 ? '' : 's'}</small></div>
+      <div class="rating-big"><b>${total ? Number(r.avg_rating).toFixed(1) : '-'}</b>${FA.stars(r.avg_rating)}<small>${total} review${total === 1 ? '' : 's'}</small></div>
       <div>${rows}</div></div>`;
   }
 
@@ -136,7 +135,7 @@ $(async function () {
     $('#overviewRating').html(summaryHtml(true));
   }
 
-  /* ---------------- reviews ---------------- */
+  // reviews
   async function loadReviews() {
     $('#reviews').html('<div class="skeleton" style="height:140px;margin-bottom:12px"></div><div class="skeleton" style="height:140px"></div>');
     try {
@@ -205,7 +204,7 @@ $(async function () {
     return true;
   }
 
-  /* ---------------- events ---------------- */
+  // events
   $(document).on('click', '[data-write]', () => {
     if (!requireCustomer()) return;
     FA.reviewModal({ restaurantId: id, restaurantName: r.name, onDone: () => { openTab('reviews'); reloadAll(); } });
@@ -213,7 +212,7 @@ $(async function () {
   $(document).on('click', '[data-edit-mine]', async () => {
     const user = FA.auth.user();
     let mine = reviews.find((x) => user && x.user_id === user.id);
-    if (!mine) { // filtered out by the rating filter — fetch the list without it
+    if (!mine) { // filtered out by the rating filter - fetch the list without it
       const res = await FA.api('GET', `/restaurants/${id}/reviews`);
       mine = res.items.find((x) => x.user_id === user.id);
     }

@@ -1,9 +1,4 @@
-// =====================================================================
-//  npm run db:setup
-//  Creates the database, runs schema.sql and inserts realistic sample data
-//  (users of all three roles, restaurants, menus, reviews, votes, reports).
-//  Safe to re-run: it rebuilds everything from scratch.
-// =====================================================================
+// npm run db:setup - creates the database and the sample data (safe to re-run)
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
@@ -30,7 +25,7 @@ const daysAgo = (d, h = 12) => {
   return dt.toISOString().slice(0, 19).replace('T', ' ');
 };
 
-// ---------------------------------------------------------------------
+// -
 const CUISINES = [
   ['Kazakh', '🫖'], ['Italian', '🍝'], ['Japanese', '🍣'], ['Turkish', '🥙'], ['Georgian', '🥟'],
   ['American', '🍔'], ['Korean', '🥢'], ['Indian', '🍛'], ['Uzbek', '🍚'], ['Chinese', '🥡'],
@@ -80,16 +75,16 @@ const RESTAURANTS = [
     [['Bruschetta al pomodoro', 'Starters', 2400, 1, 0, '1572695157366-5e585ab2b69f', 'Grilled sourdough, cherry tomatoes, basil and extra-virgin olive oil.'],
       ['Margherita pizza', 'Mains', 3900, 1, 0, '1458642849426-cfb724f15ef7', 'San Marzano tomato, fior di latte and basil, baked at 450°C.'],
       ['Diavola pizza', 'Mains', 4400, 0, 1, '1513104890138-7c749659a591', 'Spicy salami, chilli oil, mozzarella and oregano.'],
-      ['Spaghetti carbonara', 'Mains', 4600, 0, 0, '1612874742237-6526221588e3', 'Guanciale, egg yolk, pecorino romano and black pepper — no cream.'],
+      ['Spaghetti carbonara', 'Mains', 4600, 0, 0, '1612874742237-6526221588e3', 'Guanciale, egg yolk, pecorino romano and black pepper - no cream.'],
       ['Penne all\'arrabbiata', 'Mains', 3800, 1, 1, '1621996346565-e3dbc646d9a9', 'Penne in a garlicky, fiery tomato sauce.'],
       ['Tiramisu', 'Desserts', 2600, 1, 0, '1571877227200-a0d98ea607e9', 'Mascarpone cream, espresso-soaked savoiardi and cocoa.'],
       ['Espresso', 'Drinks', 900, 1, 0, '1495474472287-4d71bcdd2085', 'Single-origin espresso from a local roaster.']]],
   ['sakura', 'yuki', 'Japanese', 'Sakura Garden', 'Astana', 'Kabanbay Batyr Ave 15', '+7 7172 70 20 30', 4, '12:00', '23:00', '1553621042-f6e147245754', 'approved', 1, 4.6,
-    'An elegant sushi bar where the chef prepares nigiri and rolls in front of you. Fish is delivered twice a week, and the omakase counter has only eight seats — book ahead.',
+    'An elegant sushi bar where the chef prepares nigiri and rolls in front of you. Fish is delivered twice a week, and the omakase counter has only eight seats - book ahead.',
     [['Gyoza (6 pcs)', 'Starters', 1800, 0, 0, '1496116218417-1a781b1c416c', 'Pan-fried pork and cabbage dumplings with ponzu dip.'],
       ['Salmon nigiri set', 'Mains', 6900, 0, 0, '1617196034796-73dfa7b1fd56', 'Eight pieces of salmon nigiri on seasoned rice.'],
       ['Dragon roll', 'Mains', 5400, 0, 0, '1579871494447-9811cf80d66c', 'Tempura shrimp, avocado and eel sauce.'],
-      ['Chef\'s sushi platter', 'Mains', 14500, 0, 0, '1611143669185-af224c5e3252', '24 pieces chosen by the chef — perfect for two.'],
+      ['Chef\'s sushi platter', 'Mains', 14500, 0, 0, '1611143669185-af224c5e3252', '24 pieces chosen by the chef - perfect for two.'],
       ['Tonkotsu ramen', 'Mains', 4900, 0, 0, '1569718212165-3a8278d5f624', 'Pork bone broth simmered for 18 hours, chashu and a soft egg.'],
       ['Mochi ice cream', 'Desserts', 2200, 1, 0, '1501443762994-82bd5dace89a', 'Three flavours: matcha, mango and black sesame.'],
       ['Matcha latte', 'Drinks', 1600, 1, 0, '1515823064-d6e0c04616a7', 'Ceremonial-grade matcha with steamed milk.']]],
@@ -104,7 +99,7 @@ const RESTAURANTS = [
       ['Ayran', 'Drinks', 600, 1, 0, '1517448931760-9bf4414148c5', 'Chilled salted yoghurt drink.']]],
   ['tbilisi', 'elif', 'Georgian', 'Tbilisi Courtyard', 'Almaty', 'Abay Ave 77', '+7 727 250 60 70', 3, '12:00', '00:00', '1552566626-52f8b828add9', 'approved', 0, 4.4,
     'Georgian hospitality in a green inner courtyard: juicy khinkali, bubbling khachapuri and live polyphonic music on Friday nights.',
-    [['Khinkali (6 pcs)', 'Mains', 3000, 0, 0, '1534422298391-e4f8c172dddb', 'Soup-filled dumplings with beef and pork — eat them by hand!'],
+    [['Khinkali (6 pcs)', 'Mains', 3000, 0, 0, '1534422298391-e4f8c172dddb', 'Soup-filled dumplings with beef and pork - eat them by hand!'],
       ['Khachapuri Adjaruli', 'Mains', 3600, 1, 0, '1593504049359-74330189a345', 'Boat-shaped cheese bread with an egg yolk and butter.'],
       ['Georgian salad', 'Starters', 2400, 1, 0, '1540420773420-3366772f4999', 'Tomatoes, cucumbers, herbs and walnut dressing.'],
       ['Mtsvadi', 'Mains', 4800, 0, 0, '1603360946369-dc9bb6258143', 'Pork shashlik grilled over vine branches.'],
@@ -129,7 +124,7 @@ const RESTAURANTS = [
       ['Spicy stir-fried noodles', 'Mains', 3100, 0, 1, '1564834724105-918b73d1b9e0', 'Wok-fried noodles with pork and vegetables.'],
       ['Bingsu', 'Desserts', 2400, 1, 0, '1590301157284-ab2f8707bdc1', 'Shaved milk ice with red beans and fruit.']]],
   ['spice', 'elif', 'Indian', 'Spice Route', 'Almaty', 'Tole Bi St 55', '+7 727 300 12 12', 3, '12:00', '23:00', '1631515243349-e0cb75fb8d3a', 'approved', 0, 4.2,
-    'North Indian curries from the tandoor and slow-cooked biryanis. Spice level is adjustable — just ask your waiter.',
+    'North Indian curries from the tandoor and slow-cooked biryanis. Spice level is adjustable - just ask your waiter.',
     [['Vegetable samosa', 'Starters', 1600, 1, 0, '1601050690597-df0568f70950', 'Crispy pastry with spiced potato and peas.'],
       ['Butter chicken', 'Mains', 4400, 0, 0, '1565557623262-b51c2513a641', 'Tandoori chicken in a creamy tomato-butter sauce.'],
       ['Chicken biryani', 'Mains', 4100, 0, 1, '1631515243349-e0cb75fb8d3a', 'Fragrant basmati layered with spiced chicken.'],
@@ -138,7 +133,7 @@ const RESTAURANTS = [
       ['Raspberry kulfi', 'Desserts', 1500, 1, 0, '1505394033641-40c6ad1178d7', 'Indian frozen milk dessert on a stick with raspberries and cardamom.'],
       ['Mango lassi', 'Drinks', 1300, 1, 0, '1623065422902-30a2d299bbe4', 'Yoghurt and Alphonso mango.']]],
   ['samarkand', 'aidos', 'Uzbek', 'Samarkand Plov Centre', 'Aktobe', 'Bratyev Zhubanovykh St 270', '+7 7132 21 21 21', 1, '09:00', '21:00', '1603133872878-684f208fb84b', 'approved', 0, 4.6,
-    'Plov cooked in a huge kazan over fire every morning — come before 2 pm, it sells out! Simple interior, fast service and honest prices.',
+    'Plov cooked in a huge kazan over fire every morning - come before 2 pm, it sells out! Simple interior, fast service and honest prices.',
     [['Wedding plov', 'Mains', 2400, 0, 0, '1603133872878-684f208fb84b', 'Rice with lamb, yellow carrots, chickpeas and quail egg.'],
       ['Lagman', 'Mains', 2200, 0, 0, '1555126634-323283e090fa', 'Hand-pulled noodles with beef and vegetables.'],
       ['Shurpa', 'Mains', 2300, 0, 0, '1588566565463-180a5b2090d2', 'Clear lamb soup with potatoes and herbs.'],
@@ -147,7 +142,7 @@ const RESTAURANTS = [
       ['Halva', 'Desserts', 900, 1, 0, '1606312619070-d48b4c652a52', 'Chocolate-sesame halva with roasted nuts.'],
       ['Green tea pot', 'Drinks', 500, 1, 0, '1564890369478-c89ca6d9cde9', 'Served in a traditional teapot.']]],
   ['dragon', 'yuki', 'Chinese', 'Golden Dragon', 'Astana', 'Mangilik El Ave 20', '+7 7172 40 50 60', 2, '11:00', '23:00', '1585032226651-759b368d7246', 'approved', 0, 3.5,
-    'Cantonese and Sichuan classics in a spacious dining hall with round tables — great for groups and family dinners.',
+    'Cantonese and Sichuan classics in a spacious dining hall with round tables - great for groups and family dinners.',
     [['Spring rolls', 'Starters', 1800, 1, 0, '1695712641569-05eee7b37b6d', 'Crispy vegetable rolls with sweet chilli sauce.'],
       ['Dim sum basket', 'Starters', 2600, 0, 0, '1563245372-f21724e3856d', 'Har gow, siu mai and char siu bao.'],
       ['Kung pao chicken', 'Mains', 3600, 0, 1, '1525755662778-989d0524087e', 'Chicken, peanuts and dried chillies.'],
@@ -181,7 +176,7 @@ const RESTAURANTS = [
       ['Elote street corn', 'Starters', 1900, 1, 1, '1598514983318-2f64f8f4796c', 'Grilled corn with lime, chilli and cotija cheese.'],
       ['Churros', 'Desserts', 1600, 1, 0, '1624371414361-e670edf4898d', 'With hot chocolate dip.']]],
   ['steppe', 'aidos', 'Steakhouse', 'Steppe Steakhouse', 'Astana', 'Kunayev St 12', '+7 7172 77 00 77', 4, '13:00', '00:00', '1600891964092-4316c288032e', 'approved', 1, 4.8,
-    'Premium dry-aged Kazakh beef grilled over birch charcoal. Dark wood, leather chairs and a serious wine cellar — the place for special occasions.',
+    'Premium dry-aged Kazakh beef grilled over birch charcoal. Dark wood, leather chairs and a serious wine cellar - the place for special occasions.',
     [['Rare roast beef', 'Starters', 5200, 0, 0, '1529694157872-4e0c0f3b238b', 'Thin slices of dry-aged roast beef with horseradish cream.'],
       ['Caesar salad', 'Starters', 3600, 0, 0, '1550304943-4f24f54ddde9', 'Romaine, parmesan, croutons and anchovy dressing.'],
       ['Ribeye steak 300 g', 'Mains', 14900, 0, 0, '1546964124-0cce460f38ef', '28-day dry-aged ribeye with peppercorn sauce.'],
@@ -225,7 +220,7 @@ const TITLES = {
 };
 const COMMENTS = {
   5: [
-    'Absolutely loved it. The {dish} was the best I have had in {city} — generous portion, perfect seasoning and it arrived quickly. Staff remembered us from our last visit, which was a lovely touch.',
+    'Absolutely loved it. The {dish} was the best I have had in {city} - generous portion, perfect seasoning and it arrived quickly. Staff remembered us from our last visit, which was a lovely touch.',
     'Came here for a birthday dinner and everything was spot on. You have to try the {dish}! Cosy atmosphere and fair prices for this quality.',
     'Five stars without hesitation. Fresh ingredients, friendly service, and the {dish} alone is worth the trip.',
     'Our new favourite place. We ordered half the menu to share and the {dish} disappeared first. Already planning the next visit.',
@@ -238,7 +233,7 @@ const COMMENTS = {
   ],
   3: [
     'Decent but not memorable. The {dish} was fine, though a little lukewarm when it arrived. Service was polite.',
-    'Mixed experience — starters were great, mains average. Prices are a bit high for what you get.',
+    'Mixed experience - starters were great, mains average. Prices are a bit high for what you get.',
     'Nice interior and friendly staff, but the {dish} lacked flavour this time. Maybe it was an off day.',
   ],
   2: [
@@ -249,25 +244,25 @@ const COMMENTS = {
 };
 const REPLIES = {
   high: ['Thank you so much for your kind words! We look forward to welcoming you again soon.',
-    'We are delighted you enjoyed it — the kitchen team will be very happy to read this. See you next time!'],
+    'We are delighted you enjoyed it - the kitchen team will be very happy to read this. See you next time!'],
   mid: ['Thank you for the honest feedback. We have shared your comments with the team and hope to impress you more next time.'],
-  low: ['We are sorry your visit did not meet expectations. Please contact us directly — we would like to make it right.'],
+  low: ['We are sorry your visit did not meet expectations. Please contact us directly - we would like to make it right.'],
 };
 
-// ---------------------------------------------------------------------
+// -
 async function setupDatabase() {
   const { database, ...server } = config.db;
-  console.log(`\n▶ Connecting to MySQL at ${server.host}:${server.port} as "${server.user}"…`);
+  console.log(`\nConnecting to MySQL at ${server.host}:${server.port} as "${server.user}"...`);
   const conn = await mysql.createConnection({ ...server, multipleStatements: true, charset: 'utf8mb4' });
 
   try {
     await conn.query(`CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
   } catch (err) {
-    // managed cloud databases often forbid CREATE DATABASE — the database already exists there
+    // managed cloud databases often forbid CREATE DATABASE - the database already exists there
     if (err.code !== 'ER_DBACCESS_DENIED_ERROR' && err.code !== 'ER_ACCESS_DENIED_ERROR') throw err;
   }
   await conn.query(`USE \`${database}\``);
-  console.log(`▶ Creating tables in "${database}"…`);
+  console.log(`Creating tables in "${database}"...`);
   await conn.query(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
 
   const insert = async (sql, params) => (await conn.query(sql, params))[0].insertId;
@@ -277,10 +272,10 @@ async function setupDatabase() {
   for (const [name, emoji] of CUISINES) cuisineId[name] = await insert('INSERT INTO cuisines (name, emoji) VALUES (?, ?)', [name, emoji]);
 
   // Users
-  console.log('▶ Hashing demo passwords and creating users…');
+  console.log('Hashing demo passwords and creating users...');
   const userId = {};
   for (const [i, [key, name, email, role, city, status]] of USERS.entries()) {
-    const bio = role === 'customer' && city ? pick(['Weekend foodie and amateur cook.', 'Always hunting for the best plov in town.', 'Coffee first, then dessert.', 'I review honestly — good and bad.', null]) : null;
+    const bio = role === 'customer' && city ? pick(['Weekend foodie and amateur cook.', 'Always hunting for the best plov in town.', 'Coffee first, then dessert.', 'I review honestly - good and bad.', null]) : null;
     userId[key] = await insert(
       'INSERT INTO users (name, email, password_hash, role, status, city, bio, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       [name, email, await hashPassword(DEMO_PASSWORD), role, status || 'active', city, bio, daysAgo(Math.max(3, 400 - i * 21))]
@@ -288,7 +283,7 @@ async function setupDatabase() {
   }
 
   // Restaurants + dishes
-  console.log('▶ Adding restaurants and menus…');
+  console.log('Adding restaurants and menus...');
   const restaurants = [];
   for (const [i, r] of RESTAURANTS.entries()) {
     const [key, owner, cuisine, name, city, address, phone, price, opens, closes, imageId, status, featured, quality, description, dishes] = r;
@@ -312,7 +307,7 @@ async function setupDatabase() {
   }
 
   // Reviews
-  console.log('▶ Writing reviews, owner replies and helpful votes…');
+  console.log('Writing reviews, owner replies and helpful votes...');
   const reviewIds = [];
   for (const r of restaurants.filter((x) => x.status === 'approved')) {
     const reviewers = shuffle(REVIEWERS).slice(0, 5 + Math.floor(rand() * 5));
@@ -346,7 +341,7 @@ async function setupDatabase() {
   }
 
   // Moderation scenario for the demo
-  console.log('▶ Adding moderation examples (reports, hidden review)…');
+  console.log('Adding moderation examples (reports, hidden review)...');
   const byKey = Object.fromEntries(restaurants.map((r) => [r.key, r]));
   const spamAt = daysAgo(2);
   const hiddenAt = daysAgo(30);
@@ -397,9 +392,9 @@ async function setupDatabase() {
   );
   await conn.end();
 
-  console.log(`\n✅ Database "${database}" is ready: ${counts.users} users, ${counts.restaurants} restaurants, ${counts.dishes} dishes, ${counts.reviews} reviews.\n`);
+  console.log(`\nDone. Database "${database}" is ready: ${counts.users} users, ${counts.restaurants} restaurants, ${counts.dishes} dishes, ${counts.reviews} reviews.\n`);
   console.log(`   Demo accounts (password for all: ${DEMO_PASSWORD})`);
-  console.log('   ─────────────────────────────────────────────');
+  console.log('   ---------------------------------------------');
   console.log('   Customer          customer@foodadvisor.kz');
   console.log('   Restaurant owner  owner@foodadvisor.kz');
   console.log('   Administrator     admin@foodadvisor.kz\n');
@@ -408,11 +403,10 @@ async function setupDatabase() {
 
 module.exports = { setupDatabase };
 
-// Run directly with `npm run db:setup`; server.js also calls setupDatabase()
-// automatically the first time, when the database does not exist yet.
+// also called by server.js on the first start
 if (require.main === module) {
   setupDatabase().catch((err) => {
-    console.error('\n❌ Database setup failed:', err.message);
+    console.error('\nDatabase setup failed:', err.message);
     if (err.code === 'ER_ACCESS_DENIED_ERROR') console.error('   Check DB_USER / DB_PASSWORD in your .env file (see .env.example).');
     if (err.code === 'ECONNREFUSED') console.error('   Is the MySQL server running?');
     process.exit(1);

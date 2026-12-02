@@ -1,8 +1,5 @@
-// Approximate nutrition facts for the sample dishes (per portion).
-//   name: [weight_g, kcal, protein_g, fat_g, carbs_g, allergens, recommended_for]
-// allergens:       gluten, dairy, eggs, nuts, fish, shellfish, soy, sesame
-// recommended_for: kids, sharing, sport (high protein), light (low calorie),
-//                  halal, vegan, gluten_free
+// Nutrition facts for the sample dishes, per portion:
+// name: [weight_g, kcal, protein_g, fat_g, carbs_g, allergens, recommended_for]
 module.exports = {
   'Beshbarmak': [450, 780, 42, 38, 64, 'gluten,eggs', 'sport,halal,sharing'],
   'Kuyrdak': [350, 610, 38, 40, 22, '', 'sport,halal,gluten_free'],

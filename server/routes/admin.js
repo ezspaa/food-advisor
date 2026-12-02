@@ -1,5 +1,4 @@
-// FR11 — manage users, FR12 — manage restaurants, FR13 — moderate reviews.
-// Mounted behind requireRole('admin'), so no other role can reach these routes.
+// Admin routes (FR11-FR13), admin role only
 const express = require('express');
 const { query, one } = require('../db');
 const { validate, id } = require('../utils/validate');
@@ -11,7 +10,7 @@ const { RESTAURANT_COLUMNS, RESTAURANT_FROM, likeTerm, paging } = require('../ut
 const router = express.Router();
 router.use(requireRole('admin'));
 
-// ---------- Dashboard ----------
+// Dashboard
 
 router.get('/overview', async (req, res) => {
   const [totals, roles, monthly, cuisines, topRestaurants] = await Promise.all([
@@ -51,7 +50,7 @@ router.get('/overview', async (req, res) => {
   res.json({ totals, roles, monthly, cuisines, topRestaurants });
 });
 
-// ---------- Users (FR11) ----------
+// Users (FR11)
 
 router.get('/users', async (req, res) => {
   const where = [];
@@ -76,7 +75,7 @@ router.get('/users', async (req, res) => {
   res.json({ items, total, page, pages: Math.ceil(total / limit) });
 });
 
-// PUT /api/admin/users/:id — change role and/or block/unblock
+// PUT /api/admin/users/:id - change role and/or block/unblock
 router.put('/users/:id', async (req, res) => {
   const userId = id(req.params.id);
   const target = await one('SELECT id, name, role, status FROM users WHERE id = ?', [userId]);
@@ -101,7 +100,7 @@ router.delete('/users/:id', async (req, res) => {
   res.json({ message: `${target.name}'s account has been deleted` });
 });
 
-// ---------- Restaurants (FR12) ----------
+// Restaurants (FR12)
 
 router.get('/restaurants', async (req, res) => {
   const where = [];
@@ -124,7 +123,7 @@ router.get('/restaurants', async (req, res) => {
   res.json({ items });
 });
 
-// PUT /api/admin/restaurants/:id — edit any restaurant's information
+// PUT /api/admin/restaurants/:id - edit any restaurant's information
 router.put('/restaurants/:id', async (req, res) => {
   const restaurantId = id(req.params.id);
   if (!(await one('SELECT id FROM restaurants WHERE id = ?', [restaurantId]))) throw notFound('Restaurant');
@@ -138,7 +137,7 @@ router.put('/restaurants/:id', async (req, res) => {
   res.json({ message: 'Restaurant information updated' });
 });
 
-// PATCH /api/admin/restaurants/:id/status — approve / reject / feature
+// PATCH /api/admin/restaurants/:id/status - approve / reject / feature
 router.patch('/restaurants/:id/status', async (req, res) => {
   const restaurantId = id(req.params.id);
   const r = await one('SELECT id, name FROM restaurants WHERE id = ?', [restaurantId]);
@@ -160,7 +159,7 @@ router.delete('/restaurants/:id', async (req, res) => {
   res.json({ message: `"${r.name}" has been removed` });
 });
 
-// ---------- Reviews & reports (FR13) ----------
+// Reviews & reports (FR13)
 
 router.get('/reviews', async (req, res) => {
   const where = [];
@@ -191,7 +190,7 @@ router.get('/reviews', async (req, res) => {
   res.json({ items, total, page, pages: Math.ceil(total / limit) });
 });
 
-// PATCH /api/admin/reviews/:id — hide or restore a review
+// PATCH /api/admin/reviews/:id - hide or restore a review
 router.patch('/reviews/:id', async (req, res) => {
   const reviewId = id(req.params.id);
   const { status } = validate(req.body, { status: { type: 'enum', required: true, values: ['visible', 'hidden'] } });
@@ -223,7 +222,7 @@ router.get('/reports', async (req, res) => {
   res.json({ items });
 });
 
-// PATCH /api/admin/reports/:id — action: 'hide' (hide review + resolve) or 'dismiss'
+// PATCH /api/admin/reports/:id - action: 'hide' (hide review + resolve) or 'dismiss'
 router.patch('/reports/:id', async (req, res) => {
   const reportId = id(req.params.id);
   const report = await one('SELECT * FROM review_reports WHERE id = ?', [reportId]);
@@ -239,7 +238,7 @@ router.patch('/reports/:id', async (req, res) => {
   res.json({ message: action === 'hide' ? 'Review hidden and report resolved' : 'Report dismissed' });
 });
 
-// ---------- Site feedback ----------
+// Site feedback
 
 router.get('/feedback', async (req, res) => {
   const where = [];
@@ -271,7 +270,7 @@ router.delete('/feedback/:id', async (req, res) => {
   res.json({ message: 'Feedback deleted' });
 });
 
-// ---------- Cuisines (lookup data) ----------
+// Cuisines (lookup data)
 
 router.post('/cuisines', async (req, res) => {
   const data = validate(req.body, {

@@ -1,5 +1,4 @@
-/* Profile page — FR6 view/update profile, FR5 manage own reviews,
-   FR7 favourites + recently viewed / recent searches (Web Storage). */
+// Profile page (FR5-FR7)
 $(async function () {
   'use strict';
 
@@ -41,7 +40,7 @@ $(async function () {
   }
   $(window).on('hashchange', () => show(location.hash.slice(1)));
 
-  /* ---------- Overview ---------- */
+  // Overview
   async function loadOverview() {
     const { user, stats } = await FA.api('GET', '/me');
     me = user;
@@ -55,7 +54,7 @@ $(async function () {
           <div class="meta">${FA.roleBadge(user.role)}
             ${user.city ? `<span>${FA.icon('pin')} ${FA.esc(user.city)}</span>` : ''}
             <span>${FA.icon('calendar')} Member since ${FA.date(user.created_at)}</span></div>
-          ${user.bio ? `<p class="bio">${FA.esc(user.bio)}</p>` : '<p class="bio muted">No bio yet — <a href="#edit" style="color:var(--brand);font-weight:600">add one</a>.</p>'}
+          ${user.bio ? `<p class="bio">${FA.esc(user.bio)}</p>` : '<p class="bio muted">No bio yet - <a href="#edit" style="color:var(--brand);font-weight:600">add one</a>.</p>'}
         </div>
         <a href="#edit" class="btn btn-soft">${FA.icon('edit')} Edit profile</a>
       </div>`);
@@ -64,7 +63,7 @@ $(async function () {
       kpi('message', '', 'Reviews written', stats.reviews, isCustomer ? 'Share more experiences!' : 'Reviews are for customer accounts') +
       kpi('heart', 'purple', 'Favourites', stats.favorites, 'Saved restaurants') +
       kpi('thumb', 'green', 'Helpful votes', stats.helpful_votes, 'Received on your reviews') +
-      kpi('star', 'amber', 'Average rating given', stats.avg_given ? Number(stats.avg_given).toFixed(1) : '—', 'Across all your reviews'));
+      kpi('star', 'amber', 'Average rating given', stats.avg_given ? Number(stats.avg_given).toFixed(1) : '-', 'Across all your reviews'));
     fillForm(user);
 
     if (isCustomer) {
@@ -81,7 +80,7 @@ $(async function () {
     }
   }
 
-  /* ---------- Edit profile (FR6) ---------- */
+  // Edit profile (FR6)
   const $pf = $('#profileForm');
   function fillForm(u) {
     $('#p-name').val(u.name); $('#p-email').val(u.email); $('#p-city').val(u.city || '');
@@ -108,7 +107,7 @@ $(async function () {
     } finally { FA.loading($btn, false); }
   });
 
-  /* ---------- My reviews (FR5) ---------- */
+  // My reviews (FR5)
   async function loadReviews() {
     $('#myReviews').html('<div class="skeleton" style="height:160px"></div>');
     try {
@@ -144,7 +143,7 @@ $(async function () {
   });
   $(document).on('click', '[data-del]', function () { FA.deleteReview($(this).data('del'), () => { loadReviews(); loadOverview(); }); });
 
-  /* ---------- Favourites (FR7) ---------- */
+  // Favourites (FR7)
   async function loadFavorites() {
     $('#favGrid').html(FA.skeletonCards(3));
     try {
@@ -160,7 +159,7 @@ $(async function () {
     }
   });
 
-  /* ---------- Browsing history (Web Storage) ---------- */
+  // Browsing history (Web Storage)
   function renderActivity() {
     const views = FA.recent.views();
     $('#viewList').html(views.length ? views.map((v) => `
@@ -177,7 +176,7 @@ $(async function () {
   $('#clearViews').on('click', () => { FA.recent.clearViews(); renderActivity(); FA.toast('Viewing history cleared', 'info'); });
   $('#clearSearches').on('click', () => { FA.recent.clearSearches(); renderActivity(); FA.toast('Search history cleared', 'info'); });
 
-  /* ---------- Security ---------- */
+  // Security
   const $pw = $('#passwordForm');
   $pw.on('submit', async (e) => {
     e.preventDefault();
@@ -212,7 +211,7 @@ $(async function () {
     });
   });
 
-  /* ---------- boot ---------- */
+  // boot
   renderNav();
   show(location.hash.slice(1));
   try { await loadOverview(); } catch (err) { FA.toast(err.message, 'error'); }

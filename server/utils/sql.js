@@ -28,10 +28,10 @@ const RESTAURANT_FROM = `
   JOIN cuisines c ON c.id = r.cuisine_id
   ${RATING_STATS}`;
 
-/** Escape % and _ so user text is matched literally inside LIKE patterns. */
+// Escape % and _ so user text is matched literally inside LIKE patterns.
 const likeTerm = (s) => `%${String(s).replace(/[\\%_]/g, (ch) => '\\' + ch)}%`;
 
-/** Read ?page & ?limit safely. */
+// Read ?page & ?limit safely.
 function paging(q, defLimit = 12, maxLimit = 50) {
   const limit = Math.min(Math.max(parseInt(q.limit, 10) || defLimit, 1), maxLimit);
   const page = Math.max(parseInt(q.page, 10) || 1, 1);

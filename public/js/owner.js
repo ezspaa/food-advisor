@@ -1,5 +1,4 @@
-/* Owner dashboard — FR8 manage own restaurants, FR9 manage dishes,
-   FR10 view reviews & average rating (plus public replies). */
+// Owner dashboard (FR8-FR10)
 $(async function () {
   'use strict';
 
@@ -32,7 +31,7 @@ $(async function () {
   }
   $(window).on('hashchange', show);
 
-  /* ---------- Overview ---------- */
+  // Overview
   async function loadOverview() {
     $('#hello').text(`Hello, ${me.name.split(' ')[0]} 👋`);
     const o = await FA.api('GET', '/owner/overview');
@@ -41,7 +40,7 @@ $(async function () {
     const kpi = (ico, color, label, value, sub) => `<div class="kpi"><div class="top">${label}<span class="ico ${color}">${FA.icon(ico)}</span></div><b>${value}</b><small>${sub}</small></div>`;
     $('#kpis').html(
       kpi('store', '', 'Restaurants', t.restaurants || 0, `${t.approved || 0} live · ${t.pending || 0} awaiting approval`) +
-      kpi('star', 'amber', 'Average rating', t.avg_rating ? Number(t.avg_rating).toFixed(2) : '—', 'Across all visible reviews') +
+      kpi('star', 'amber', 'Average rating', t.avg_rating ? Number(t.avg_rating).toFixed(2) : '-', 'Across all visible reviews') +
       kpi('message', 'blue', 'Reviews', t.reviews || 0, `${t.unanswered || 0} without a reply`) +
       kpi('heart', 'purple', 'Saved by guests', t.favorites || 0, `${t.dishes || 0} dishes on your menus`));
 
@@ -64,11 +63,11 @@ $(async function () {
         <p>${FA.esc(rv.comment)}</p></div>`).join('')
       : FA.empty('💬', 'No reviews yet', 'Reviews from guests will appear here.'));
     if (!t.restaurants) {
-      $('#recent').html(FA.empty('🏪', 'Add your first restaurant', 'Create a page for your restaurant — an administrator will approve it shortly.', '<button class="btn btn-primary" data-add-restaurant>+ Add restaurant</button>'));
+      $('#recent').html(FA.empty('🏪', 'Add your first restaurant', 'Create a page for your restaurant - an administrator will approve it shortly.', '<button class="btn btn-primary" data-add-restaurant>+ Add restaurant</button>'));
     }
   }
 
-  /* ---------- Restaurants (FR8) ---------- */
+  // Restaurants (FR8)
   async function loadRestaurants() {
     $('#restaurantList').html('<div class="card-body"><div class="skeleton" style="height:120px"></div></div>');
     restaurants = (await FA.api('GET', '/owner/restaurants')).items;
@@ -84,7 +83,7 @@ $(async function () {
           <div class="nums">
             <span>${FA.ratingPill(r.avg_rating, r.review_count)}</span>
             <span><b>${r.review_count}</b> reviews</span><span><b>${r.dish_count}</b> dishes</span><span><b>${r.favorite_count}</b> saves</span>
-            <span>${FA.icon('clock')} ${r.opens_at ? `${r.opens_at}–${r.closes_at}` : 'Hours not set'}</span>
+            <span>${FA.icon('clock')} ${r.opens_at ? `${r.opens_at}-${r.closes_at}` : 'Hours not set'}</span>
           </div>
           ${r.status === 'rejected' ? `<div class="alert alert-error" style="margin:12px 0 0;padding:10px 12px">${FA.icon('alert')}<span>Rejected by an administrator. Update the details to resubmit.</span></div>` : ''}
         </div>
@@ -116,7 +115,7 @@ $(async function () {
   });
   $(document).on('click', '[data-menu-of]', function () { FA.session.set('ownerMenuRestaurant', $(this).data('menu-of')); });
 
-  /* ---------- Menu (FR9) ---------- */
+  // Menu (FR9)
   async function loadMenu() {
     if (!restaurants.length) restaurants = (await FA.api('GET', '/owner/restaurants')).items;
     if (!restaurants.length) {
@@ -162,7 +161,7 @@ $(async function () {
   });
   $(document).on('click', '[data-delete-dish]', async function () {
     const d = dishes.find((x) => x.id === $(this).data('delete-dish'));
-    if (!(await FA.confirm({ title: 'Remove dish?', message: `“${FA.esc(d.name)}” will be removed from the menu.`, confirmText: 'Remove' }))) return;
+    if (!(await FA.confirm({ title: 'Remove dish?', message: `"${FA.esc(d.name)}" will be removed from the menu.`, confirmText: 'Remove' }))) return;
     try { FA.toast((await FA.api('DELETE', '/owner/dishes/' + d.id)).message); loadDishes(); } catch (e) { FA.toast(e.message, 'error'); }
   });
   $(document).on('change', '[data-avail]', async function () {
@@ -175,7 +174,7 @@ $(async function () {
     } catch (e) { el.checked = !el.checked; FA.toast(e.message, 'error'); }
   });
 
-  /* ---------- Reviews (FR10) ---------- */
+  // Reviews (FR10)
   async function loadReviews() {
     if (!restaurants.length) restaurants = (await FA.api('GET', '/owner/restaurants')).items;
     if ($('#revRestaurant option').length === 1) restaurants.forEach((r) => $('#revRestaurant').append(`<option value="${r.id}">${FA.esc(r.name)}</option>`));
@@ -203,7 +202,7 @@ $(async function () {
     $zone.html(`
       <form class="reply-form" novalidate style="margin-top:14px">
         <div class="field"><label for="reply-${rv.id}">Public reply</label>
-          <textarea class="textarea" id="reply-${rv.id}" name="reply" required minlength="2" maxlength="600" data-counter style="min-height:90px" placeholder="Thank the guest or address their concerns…">${FA.esc(rv.owner_reply || '')}</textarea>
+          <textarea class="textarea" id="reply-${rv.id}" name="reply" required minlength="2" maxlength="600" data-counter style="min-height:90px" placeholder="Thank the guest or address their concerns...">${FA.esc(rv.owner_reply || '')}</textarea>
           <div class="char-count">${(rv.owner_reply || '').length} / 600</div></div>
         <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn btn-sm btn-ghost" data-cancel-reply>Cancel</button><button class="btn btn-sm btn-primary" type="submit">Publish reply</button></div>
       </form>`);
@@ -234,7 +233,7 @@ $(async function () {
   });
   $('#revRestaurant, #revRating, #revUnanswered').on('change', loadReviews);
 
-  /* ---------- boot ---------- */
+  // boot
   renderNav();
   show();
 });

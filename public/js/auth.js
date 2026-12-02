@@ -1,5 +1,4 @@
-/* Login & registration — FR1. Client-side validation mirrors the server rules;
-   the token returned by the API is stored in localStorage (Web Storage). */
+// Login and registration (FR1)
 $(function () {
   'use strict';
 
@@ -15,14 +14,14 @@ $(function () {
   FA.ready.then(() => { if (FA.auth.token() && FA.auth.user()) redirect(FA.auth.user()); });
   if (next) $('#toRegister').attr('href', '/register?next=' + encodeURIComponent(next));
 
-  /* ---------- Login ---------- */
+  // Login
   const $login = $('#loginForm');
   if ($login.length) {
     const remembered = FA.store.get('rememberEmail');
     if (remembered) { $('#email').val(remembered); $('#remember').prop('checked', true); $('#password').trigger('focus'); }
     else $('#email').trigger('focus');
 
-    // one-click demo accounts are for the local demo only — hide them on a public link
+    // one-click demo accounts are for the local demo only - hide them on a public link
     if (!FA.isLocal) $('.demo-accounts').remove();
     $('[data-demo]').on('click', function () {
       $('#email').val($(this).data('demo'));
@@ -51,7 +50,7 @@ $(function () {
     });
   }
 
-  /* ---------- Register ---------- */
+  // Register
   const $reg = $('#registerForm');
   if ($reg.length) {
     if (FA.param('role') === 'owner') $('[name=role][value=owner]').prop('checked', true);
